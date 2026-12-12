@@ -91,6 +91,13 @@ Verified with a local HTTP feed:
 | Installer silent install | Files, shortcuts, Run key, uninstall entry all present |
 | Installed 1.1.0 launch | Renders, host listening, version tag V1.1.0 |
 
+## Distribution status — 2026-12-12
+
+- GitHub repository created and pushed: `MarkChristopherAlcantara/DeskPartner` (public).
+- Release `v1.1.0` published with `DeskPartner.exe`, `DeskPartner_Setup_v1.1.0_x64.exe`, `screenshot.png`, and `version.json`.
+- Release manifest live at `version.json`; `min` is `1.1.0`, so any 1.0.0 copy is retired on its next successful check.
+- **External blocker observed:** the GitHub account is hidden from anonymous users. `github.com/MarkChristopherAlcantara`, `api.github.com/users/MarkChristopherAlcantara`, raw files, codeload, gists, and release assets all return 404 without authentication while the owner's API token works. The app therefore logs `version.offline` and fails open until GitHub restores public visibility. See `docs/RELEASES.md` troubleshooting.
+
 ## Fixes during testing
 
 | Symptom | Cause | Fix |

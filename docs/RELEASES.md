@@ -90,6 +90,33 @@ Set `"locked": false` to release the stop. A lock only clears when the app
 successfully fetches a manifest that permits its version; an offline machine
 keeps the last policy it saw.
 
+## Troubleshooting
+
+### Feed or release links return 404 in a logged-out browser
+
+Check `https://github.com/<owner>` in a private window. If the profile itself is
+404 while the owner can still push, GitHub has hidden or restricted the account;
+`raw.githubusercontent.com`, `codeload`, gists, and release assets then all
+return 404 to anonymous users. The app treats an unreachable feed as "no new
+policy" and keeps running, so existing sessions are not interrupted.
+
+Until the account is restored, a manifest can be served from any HTTPS host by
+setting `UpdateFeed` in `%LOCALAPPDATA%\DeskPartner\state.json` while the app is
+closed:
+
+```json
+"UpdateFeed": "https://example.com/deskpartner/version.json"
+```
+
+The app accepts either the camelCase or PascalCase spelling of manifest fields.
+Every check is logged to `audit.log` as `version.check` or `version.offline`.
+
+### A retired build stays locked after the manifest was cleared
+
+The last successful manifest is cached and enforced offline. Press **Check
+again** on the lock screen while online; a manifest that permits the version
+hides the card and restarts the listener.
+
 ## Known boundary
 
 There is no silent installer or background self-update. The lock and banner
