@@ -61,6 +61,8 @@ public partial class SettingsView : UserControl
 
         PortBox.Text = s.Port.ToString();
         DiscoveryCheck.IsChecked = s.DiscoveryEnabled;
+        RelayCheck.IsChecked = s.RelayEnabled;
+        RelayUrlBox.Text = s.RelayUrl;
         FingerprintText.Text = CertificateService.Thumbprint;
         AuditPathText.Text = AppPaths.AuditFile;
         UpdateAddresses();
@@ -351,6 +353,37 @@ public partial class SettingsView : UserControl
         AppState.I.S.DiscoveryEnabled = DiscoveryCheck.IsChecked == true;
         AppState.I.Save();
         App.Host.Discovery.Enabled = AppState.I.S.DiscoveryEnabled;
+    }
+
+    private void Relay_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        AppState.I.S.RelayEnabled = RelayCheck.IsChecked == true;
+        AppState.I.Save();
+        App.Host.Restart();
+        RelayStatus.Text = AppState.I.S.RelayEnabled && !RelayTransport.IsConfigured
+            ? "Add the relay URL"
+            : AppState.I.S.RelayEnabled ? "Relay on" : "Relay off";
+    }
+
+    private void ApplyRelay_Click(object sender, RoutedEventArgs e)
+    {
+        var url = RelayUrlBox.Text.Trim();
+        if (url.Length > 0 &&
+            !url.StartsWith("wss://", StringComparison.OrdinalIgnoreCase) &&
+            !url.StartsWith("ws://", StringComparison.OrdinalIgnoreCase) &&
+            !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
+            !url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+        {
+            RelayStatus.Text = "Use a wss:// worker URL";
+            return;
+        }
+        AppState.I.S.RelayUrl = url;
+        AppState.I.Save();
+        App.Host.Restart();
+        RelayStatus.Text = RelayTransport.IsConfigured
+            ? "Relay restarted"
+            : string.IsNullOrEmpty(url) ? "Relay URL cleared" : "Tick the relay to use it";
     }
 
     private void CopyFingerprint_Click(object sender, RoutedEventArgs e)

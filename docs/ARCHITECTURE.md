@@ -74,6 +74,25 @@ File download is a request/stream: `FileGetReq(id, path)` → `FileGetRes(id, ok
 - **Saved passwords.** Optional, per device, encrypted with Windows DPAPI (`CurrentUser` scope) and stored base64 in `state.json`.
 - **No elevation.** The app runs as the current user; no service, no driver, no UAC prompt.
 
+## Relay transport
+
+When the relay is configured, the host joins a WebSocket room named by its
+9-digit device ID at app start and after each session; the viewer dials the
+same room when a 9-digit ID is not on the local network. `WebSocketStream`
+turns the socket into a byte `Stream`, so the existing `SslStream` handshake
+and protocol run unchanged and the relay only ever carries TLS ciphertext.
+
+- `relay/worker.js` (Cloudflare Worker + `Room` Durable Object) pairs one host
+  with one viewer, buffers up to 1 MB of viewer bytes until the host joins,
+  closes a host-less room after 15 s, and tears the pair down when either side
+  leaves.
+- The host re-enters its room on a 2 s backoff after a session ends or the
+  socket drops; the listener keeps running in parallel.
+- The first relayed session is trust-on-first-use: `DeviceRecord.Thumbprint`
+  stores the verified certificate and later relay connections pin it. A host
+  that reinstalls generates a new certificate; the device record must be
+  cleared to re-pair.
+
 ## Threading and lifecycle
 
 - `HostService` accepts on a background task; each connection runs an async handshake, then a capture loop (default 24 fps, configurable 5–60) plus a read loop for inbound messages.

@@ -12,6 +12,7 @@ The UI follows the general layout of the reference product: a 224 px sidebar, li
 | Transport | TLS 1.2/1.3 over TCP (`SslStream`), self-signed 2048-bit RSA certificate persisted with DPAPI |
 | Identity | 9-digit device ID, 8-character temporary password, optional PBKDF2 security password (SHA-256, 120 000 iterations) |
 | Discovery | UDP broadcast on port 7421 with certificate-thumbprint pinning |
+| Relay | Optional Cloudflare Worker + Durable Object relays device-ID sessions across NAT; TLS still runs end to end, so the relay sees ciphertext only |
 | Sessions | Explicit consent dialog (30 s auto-deny), on-screen session indicator with Stop, audit log of every event |
 | Screen | GDI capture of the selected monitor, JPEG frames, cursor composited, up to 60 fps configurable |
 | Input | `SendInput` mouse and keyboard forwarding, wheel, full-screen mode |
@@ -52,13 +53,32 @@ shortcuts, an uninstall entry, and an optional sign-in startup task.
 
 ## Run
 
-Run the executable. The device card shows the ID and temporary password. On the controlling side, enter `address:port` (for example `127.0.0.1:7420`) or pick a discovered peer, type the password, and press Connect. The controlled device shows a consent prompt; Allow starts the session.
+Run the executable. The device card shows the ID and temporary password. On the controlling side, enter the 9-digit ID for a LAN or relayed device, or `address:port` (for example `127.0.0.1:7420`), type the password, and press Connect. The controlled device shows a consent prompt; Allow starts the session.
 
 The app refuses to run twice (single-instance mutex). State and audit live in `%LOCALAPPDATA%\DeskPartner`.
 
+## Relay
+
+`relay/` contains a Cloudflare Worker with one Durable Object per device ID. It
+moves opaque WebSocket frames between two devices; the TLS session still ends
+inside each device, so screen data, passwords, and files stay encrypted end to
+end.
+
+```powershell
+cd relay
+npx wrangler login
+npx wrangler deploy
+```
+
+Paste the printed `https://deskpartner-relay.<subdomain>.workers.dev` into
+Settings › Network and tick **Allow connections through the relay** on both
+devices. After that a 9-digit ID connects from any network without a port
+forward. See `relay/README.md` for details and limits.
+
 ## Known limits
 
-- No cloud relay or account service. Internet sessions require a port forward or VPN; LAN discovery and direct connections are fully functional.
+- Internet sessions need the relay worker deployed, or a port forward/VPN. There is no account service; the relay maps device IDs to rooms, not identities.
+- The first relayed connection is trust-on-first-use: the viewer pins the host certificate after the first successful session. Clear the device record to re-pair if the host reinstalls.
 - One active session at a time.
 - No mobile or web clients, virtual display driver, virtual audio, camera redirection, or remote wake.
 - The DeskPartner AI page is a local diagnostics panel, not a cloud model.

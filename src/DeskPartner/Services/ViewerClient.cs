@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Security;
 using System.Net.Sockets;
+using System.Net.WebSockets;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -33,6 +34,7 @@ public sealed class ViewerClient : IDisposable
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
     private TcpClient? _tcp;
+    private ClientWebSocket? _ws;
     private SslStream? _ssl;
     private readonly SemaphoreSlim _sendLock = new(1, 1);
     private readonly ConcurrentDictionary<int, DownloadState> _downloads = new();
@@ -68,22 +70,40 @@ public sealed class ViewerClient : IDisposable
     }
 
     public async Task ConnectAsync(string host, int port, string expectedThumbprint, string password,
-        bool wantsControl, CancellationToken ct)
+        bool wantsControl, CancellationToken ct, string? relayId = null)
     {
-        HostAddress = $"{host}:{port}";
+        bool viaRelay = !string.IsNullOrEmpty(relayId);
+        HostAddress = viaRelay ? "relay/" + relayId : $"{host}:{port}";
         WantsControl = wantsControl;
 
-        _tcp = new TcpClient { NoDelay = true };
-        await _tcp.ConnectAsync(host, port, ct);
-        _ssl = new SslStream(_tcp.GetStream(), false, (sender, cert, chain, errors) =>
+        if (viaRelay)
         {
-            if (cert is X509Certificate2 x2)
-                return CertificateService.MatchesPin(x2, string.IsNullOrWhiteSpace(expectedThumbprint) ? null : expectedThumbprint);
-            return string.IsNullOrEmpty(expectedThumbprint);
-        });
+            var ws = new ClientWebSocket();
+            ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(20);
+            await ws.ConnectAsync(RelayTransport.ViewUri(relayId!), ct);
+            _ws = ws;
+            _ssl = new SslStream(new WebSocketStream(ws), false, (sender, cert, chain, errors) =>
+            {
+                if (cert is X509Certificate2 x2)
+                    return CertificateService.MatchesPin(x2, string.IsNullOrWhiteSpace(expectedThumbprint) ? null : expectedThumbprint);
+                return string.IsNullOrEmpty(expectedThumbprint);
+            });
+        }
+        else
+        {
+            _tcp = new TcpClient { NoDelay = true };
+            await _tcp.ConnectAsync(host, port, ct);
+            _ssl = new SslStream(_tcp.GetStream(), false, (sender, cert, chain, errors) =>
+            {
+                if (cert is X509Certificate2 x2)
+                    return CertificateService.MatchesPin(x2, string.IsNullOrWhiteSpace(expectedThumbprint) ? null : expectedThumbprint);
+                return string.IsNullOrEmpty(expectedThumbprint);
+            });
+        }
+
         await _ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
         {
-            TargetHost = host,
+            TargetHost = viaRelay ? "deskpartner-relay" : host,
             EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
             CertificateRevocationCheckMode = X509RevocationMode.NoCheck
         }, ct);
@@ -392,8 +412,10 @@ public sealed class ViewerClient : IDisposable
         try { _cts?.Cancel(); } catch { }
         try { _ssl?.Dispose(); } catch { }
         try { _tcp?.Dispose(); } catch { }
+        try { _ws?.Dispose(); } catch { }
         _ssl = null;
         _tcp = null;
+        _ws = null;
         foreach (var d in _downloads.Values) { try { d.Stream?.Dispose(); } catch { } }
         _downloads.Clear();
     }

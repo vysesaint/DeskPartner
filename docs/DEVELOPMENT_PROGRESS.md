@@ -116,6 +116,38 @@ moved to a clean account, `vysesaint`.
 - The old account's five policy-violating repositories were deleted; the appeal
   ticket is open. The old repository remains as a frozen mirror.
 
+## 1.3.0 - device-ID relay - 2026-12-12
+
+- Added `relay/`: Cloudflare Worker plus a `Room` Durable Object per 9-digit
+  device ID. One host and one viewer per room; the object is a byte pipe and
+  never terminates TLS, so screen data, passwords, and files stay encrypted
+  end to end.
+- Added `WebSocketStream` (WebSocket to `Stream` adapter) and `RelayTransport`
+  (URL building, viewer dial). The existing `SslStream` handshake, PBKDF2
+  password check, consent prompt, indicator, and audit log are unchanged.
+- `HostService` joins its room at listener start, reconnects every 2 s after a
+  session or a dropped socket, and keeps the TCP listener running in parallel.
+- `ViewerClient.ConnectAsync` gained an optional `relayId`; when set, the TLS
+  session runs over the relay socket instead of TCP. TLS target name is
+  `deskpartner-relay`, and thumbprint pinning is unchanged.
+- `RemoteControlView.Connect_Click`: a 9-digit ID that is not on the local
+  network dials the relay when it is configured, instead of aborting.
+- Relay trust: `DeviceRecord.Thumbprint` stores the certificate verified on the
+  first successful session; later relay connections reuse it as the pin.
+  `ConnectFlow` no longer overwrites a saved address with an empty host.
+- Settings › Network: relay toggle and worker URL, applied live (listener
+  restarts). Both new settings persist in `state.json`.
+- E2E evidence: host on `394381454` joined the local relay
+  (`wrangler dev`, port 8787); the viewer connected over the relay, received
+  38 frames at 1600x900, and audit logged `session.open actor=relay`. Direct
+  TCP connect re-verified in the same run.
+- Version bumped to 1.3.0 (csproj, installer, `version.json`). Manifest now
+  requires `min=1.3.0`; release assets must be published before the manifest is
+  pushed, or 1.2.0 builds lock with nothing to download.
+- Blocked on deploy: `workers.dev` subdomain `relay` is unavailable; a
+  different subdomain must be registered on the account before `wrangler
+  deploy` can publish.
+
 ## Fixes during testing
 
 | Symptom | Cause | Fix |

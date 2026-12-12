@@ -24,8 +24,11 @@ Legend: **Done** = implemented and exercised; **Limited** = implemented with a s
 | Self-signed certificate, DPAPI protected | Done | `identity.pfx`, 10-year validity, thumbprint shown in Network tab |
 | Thumbprint pinning | Done | Discovered peers pin the advertised thumbprint; manual connections expose it |
 | LAN discovery (UDP 7421) | Done | Peer list on Remote Control, address + port + thumbprint |
-| Direct address connect | Done | `host:port` input; 9-digit ID resolves from discovery or saved devices |
-| Internet sessions | Limited | Manual `public-ip:port`; requires port forward or VPN. No relay service |
+| Direct address connect | Done | `host:port` input; 9-digit ID resolves from discovery, saved devices, or the relay |
+| Internet sessions | Done | Optional Cloudflare Worker relay (`relay/`): device-ID rooms, TLS end to end. Without it, `public-ip:port` and port forwarding still work |
+| Relay host loop | Done | Host joins its room at start and reconnects after each session; listener unaffected |
+| Relay pairing limits | Done | One host + one viewer per room, 1 MB pre-host buffer, 15 s host-less timeout |
+| Relay trust model | Done | TLS thumbprint pinned from the first successful session (`DeviceRecord.Thumbprint`); consent and password still required |
 | Wrong password handling | Done | Viewer overlay "Access denied", audit `auth.failed` |
 | Access disabled handling | Done | Host returns a clear AuthResult, audited `auth.denied` |
 | One session at a time | Limited | Later attempts are refused while a session is active |

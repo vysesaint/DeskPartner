@@ -25,6 +25,10 @@ public sealed class Settings
     public int Port { get; set; } = 7420;
     public bool DiscoveryEnabled { get; set; } = true;
 
+    // Internet relay: device-ID connections through the WebSocket relay worker.
+    public bool RelayEnabled { get; set; } = false;
+    public string RelayUrl { get; set; } = "";
+
     public string QualityPreset { get; set; } = "balanced"; // smooth | balanced | high
     public int MaxFps { get; set; } = 24;
     public int MaxWidth { get; set; } = 1600;
@@ -53,6 +57,7 @@ public sealed class DeviceRecord
     public bool Pinned { get; set; } = false;
     public bool HasPassword { get; set; } = false;
     public string PasswordBlob { get; set; } = ""; // DPAPI protected, base64
+    public string Thumbprint { get; set; } = ""; // last verified TLS certificate (TOFU pin)
     public DateTime LastConnected { get; set; } = DateTime.MinValue;
     public DateTime AddedAt { get; set; } = DateTime.UtcNow;
     public bool EverConnected { get; set; } = false;

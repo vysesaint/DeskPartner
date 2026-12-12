@@ -3,6 +3,7 @@ using System.IO;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
+using System.Net.WebSockets;
 using System.Runtime.InteropServices;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
@@ -70,6 +71,8 @@ public sealed class HostService : IDisposable
             Discovery.Enabled = AppState.I.S.DiscoveryEnabled;
             Discovery.Start();
             _ = Task.Run(() => AcceptLoopAsync(_cts.Token));
+            if (RelayTransport.IsConfigured)
+                _ = Task.Run(() => RelayLoopAsync(_cts.Token));
             AuditLog.Write("host.start", "listening on port " + AppState.I.S.Port);
             Status?.Invoke(this, "Listening on port " + AppState.I.S.Port);
         }
@@ -118,17 +121,54 @@ public sealed class HostService : IDisposable
         }
     }
 
+    private async Task RelayLoopAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            var id = AppState.I.S.DeviceId;
+            try
+            {
+                var ws = new ClientWebSocket();
+                ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(20);
+                await ws.ConnectAsync(RelayTransport.HostUri(id), ct);
+                AuditLog.Write("relay.host", "joined relay room " + id);
+                Status?.Invoke(this, "Relay ready · " + AppState.FormatId(id));
+
+                using var stream = new WebSocketStream(ws);
+                await HandleStreamAsync(stream, "relay", ct);
+            }
+            catch (OperationCanceledException) { break; }
+            catch (Exception ex)
+            {
+                AuditLog.Write("relay.error", ex.GetType().Name + ": " + ex.Message);
+            }
+            try { await Task.Delay(2000, ct); } catch { break; }
+        }
+    }
+
     private async Task HandleClientAsync(TcpClient client, CancellationToken hostCt)
     {
-        string address = "?";
+        string address = (client.Client.RemoteEndPoint as IPEndPoint)?.Address.ToString() ?? "?";
         try
         {
-            address = (client.Client.RemoteEndPoint as IPEndPoint)?.Address.ToString() ?? "?";
             client.NoDelay = true;
             client.ReceiveTimeout = 0;
 
             using var _ = client;
-            using var ssl = new SslStream(client.GetStream(), false);
+            await HandleStreamAsync(client.GetStream(), address, hostCt);
+        }
+        catch (Exception ex)
+        {
+            if (ex is not EndOfStreamException && ex is not IOException && ex is not OperationCanceledException)
+                AuditLog.Write("session.error", ex.GetType().Name + ": " + ex.Message, address);
+        }
+    }
+
+    private async Task HandleStreamAsync(Stream rawStream, string address, CancellationToken hostCt)
+    {
+        try
+        {
+            using var ssl = new SslStream(rawStream, false);
             var cert = CertificateService.GetOrCreate();
             await ssl.AuthenticateAsServerAsync(new SslServerAuthenticationOptions
             {

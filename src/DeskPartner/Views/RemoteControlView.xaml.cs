@@ -222,6 +222,12 @@ public partial class RemoteControlView : UserControl
             deviceId = raw;
             var peer = App.Host.Discovery.Peers.FirstOrDefault(p => p.Id == raw);
             if (peer != null) { host = peer.Address; port = peer.Port; fingerprint = peer.Thumbprint; displayName = peer.Name; }
+            else if (RelayTransport.IsConfigured)
+            {
+                host = "";
+                port = 0;
+                displayName = "Device " + AppState.FormatId(raw);
+            }
             else
             {
                 var rec = AppState.I.Data.Devices.FirstOrDefault(d => d.Id == raw && !string.IsNullOrEmpty(d.Address));
@@ -247,6 +253,7 @@ public partial class RemoteControlView : UserControl
         bool wantsControl = ModeControl.IsChecked == true;
         if (deviceId != null) AppState.I.TouchRecent(deviceId);
 
-        ConnectFlow.Start(host, port, fingerprint, deviceId, displayName, wantsControl, Window.GetWindow(this));
+        ConnectFlow.Start(host, port, fingerprint, deviceId, displayName, wantsControl, Window.GetWindow(this),
+            relayId: deviceId != null && string.IsNullOrEmpty(host) ? deviceId : null);
     }
 }

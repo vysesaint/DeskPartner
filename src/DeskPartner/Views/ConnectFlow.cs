@@ -6,7 +6,7 @@ namespace DeskPartner.Views;
 public static class ConnectFlow
 {
     public static void Start(string host, int port, string? fingerprint, string? deviceId,
-        string displayName, bool wantsControl, Window? owner)
+        string displayName, bool wantsControl, Window? owner, string? relayId = null)
     {
         var rec = deviceId != null
             ? AppState.I.Data.Devices.FirstOrDefault(d => d.Id == deviceId)
@@ -18,11 +18,20 @@ public static class ConnectFlow
         if (owner != null) dialog.Owner = owner;
         if (dialog.ShowDialog() != true) return;
 
+        // Relay connections have no discovery thumbprint; reuse the pin from a
+        // previous successful session so a fake host cannot impersonate later.
+        var pin = fingerprint;
+        if (string.IsNullOrEmpty(pin) && rec != null && !string.IsNullOrEmpty(rec.Thumbprint))
+            pin = rec.Thumbprint;
+
         if (deviceId != null)
         {
             var record = AppState.I.GetOrAdd(deviceId, displayName);
-            record.Address = host;
-            record.Port = port;
+            if (!string.IsNullOrEmpty(host))
+            {
+                record.Address = host;
+                record.Port = port;
+            }
             record.LastConnected = DateTime.Now;
             record.EverConnected = true;
             record.HasPassword = dialog.Remember;
@@ -30,7 +39,7 @@ public static class ConnectFlow
             AppState.I.TouchRecent(deviceId);
         }
 
-        var session = new SessionWindow(host, port, dialog.Password, wantsControl, fingerprint, deviceId, displayName);
+        var session = new SessionWindow(host, port, dialog.Password, wantsControl, pin, deviceId, displayName, relayId);
         MainWindow.SessionWindows.Add(session);
         session.Closed += (_, _) => MainWindow.SessionWindows.Remove(session);
         session.Show();

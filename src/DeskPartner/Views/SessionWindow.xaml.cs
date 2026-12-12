@@ -20,6 +20,7 @@ public partial class SessionWindow : Window
     private readonly bool _control;
     private readonly string? _fingerprint;
     private readonly string? _deviceId;
+    private readonly string? _relayId;
     private readonly string _displayName;
 
     private bool _connected;
@@ -45,7 +46,7 @@ public partial class SessionWindow : Window
     private DispatcherTimer? _slowHint;
 
     public SessionWindow(string host, int port, string password, bool wantsControl,
-        string? fingerprint, string? deviceId, string displayName)
+        string? fingerprint, string? deviceId, string displayName, string? relayId = null)
     {
         InitializeComponent();
         _host = host;
@@ -54,6 +55,7 @@ public partial class SessionWindow : Window
         _control = wantsControl;
         _fingerprint = fingerprint;
         _deviceId = deviceId;
+        _relayId = relayId;
         _displayName = displayName;
 
         DeviceNameText.Text = displayName;
@@ -100,7 +102,9 @@ public partial class SessionWindow : Window
     private async Task ConnectAsync()
     {
         OverlayTitle.Text = "Connecting…";
-        OverlaySub.Text = "Opening an encrypted channel to " + _host;
+        OverlaySub.Text = string.IsNullOrEmpty(_relayId)
+            ? "Opening an encrypted channel to " + _host
+            : "Opening an encrypted relay channel…";
         OverlayBar.Visibility = Visibility.Visible;
         OverlayCloseBtn.Visibility = Visibility.Collapsed;
 
@@ -114,8 +118,17 @@ public partial class SessionWindow : Window
 
         try
         {
-            await _client.ConnectAsync(_host, _port, _fingerprint ?? "", _password, _control, CancellationToken.None);
+            await _client.ConnectAsync(_host, _port, _fingerprint ?? "", _password, _control, CancellationToken.None, _relayId);
             _connected = true;
+            if (_deviceId != null && !string.IsNullOrEmpty(_client.HostThumbprint))
+            {
+                var rec = AppState.I.GetOrAdd(_deviceId, _displayName);
+                if (!string.Equals(rec.Thumbprint, _client.HostThumbprint, StringComparison.OrdinalIgnoreCase))
+                {
+                    rec.Thumbprint = _client.HostThumbprint;
+                    AppState.I.Save();
+                }
+            }
             _slowHint?.Stop();
             Overlay.Visibility = Visibility.Collapsed;
             StatusPill.Visibility = Visibility.Visible;
