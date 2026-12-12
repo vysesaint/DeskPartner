@@ -164,6 +164,10 @@ moved to a clean account, `vysesaint`.
   `RelayEnabled=false` turns the relay off. There is no UI for either.
 - Device-ID trust is unchanged: consent, temporary/security password, indicator,
   audit log, certificate pin.
+- Relay liveness: the `Room` Durable Object pings both sockets every 20 s. The
+  host tracks the last frame received and re-dials if 90 s pass without one,
+  logging `relay.stale`. Verified: host idle 4 minutes, then a viewer connected
+  and streamed frames on the first attempt.
 - 1.3.0 was replaced in place (assets and installer), version bumped to 1.3.1
   for cache-clean installs.
 

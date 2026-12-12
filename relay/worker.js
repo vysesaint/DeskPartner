@@ -40,6 +40,7 @@ export class Room {
   }
 
   attach(role, ws) {
+    this.ensurePing();
     if (role === "host") {
       if (this.host && this.host.readyState === 1) {
         try { this.host.close(1013, "replaced"); } catch {}
@@ -78,6 +79,7 @@ export class Room {
     });
 
     const detach = () => {
+      console.log("detach", role);
       if (role === "host") {
         if (this.host === ws) this.host = null;
         this.pending = [];
@@ -93,6 +95,22 @@ export class Room {
     };
     ws.addEventListener("close", detach);
     ws.addEventListener("error", detach);
+    console.log("attach", role);
+  }
+
+  // A Durable Object can sit idle for minutes between connections. App-level
+  // pings keep the sockets warm through edge timeouts and give both ends a
+  // liveness signal; a failed send means the socket is dead, so drop it.
+  ensurePing() {
+    if (this.pingTimer) return;
+    this.pingTimer = setInterval(() => {
+      for (const side of ["host", "viewer"]) {
+        const ws = this[side];
+        if (!ws) continue;
+        if (ws.readyState !== 1) { this[side] = null; continue; }
+        try { ws.send("p"); } catch (e) { console.log("ping fail", side, String(e)); this[side] = null; }
+      }
+    }, 20000);
   }
 
   flushPending() {

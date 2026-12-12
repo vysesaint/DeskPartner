@@ -19,6 +19,9 @@ public sealed class WebSocketStream : Stream
     private int _pendingOffset;
     private bool _disposed;
 
+    /// <summary>UTC timestamp of the last frame received, used as a liveness signal.</summary>
+    public DateTime LastReceivedUtc { get; private set; } = DateTime.UtcNow;
+
     public WebSocketStream(ClientWebSocket ws) => _ws = ws;
 
     public override bool CanRead => true;
@@ -52,6 +55,7 @@ public sealed class WebSocketStream : Stream
             }
 
             var result = await _ws.ReceiveAsync(_recvBuffer.AsMemory(), cancellationToken);
+            LastReceivedUtc = DateTime.UtcNow;
             if (result.MessageType == WebSocketMessageType.Close)
                 return 0;
             if (result.MessageType != WebSocketMessageType.Binary)

@@ -135,7 +135,32 @@ public sealed class HostService : IDisposable
                 Status?.Invoke(this, "Relay ready · " + AppState.FormatId(id));
 
                 using var stream = new WebSocketStream(ws);
-                await HandleStreamAsync(stream, "relay", ct);
+                using var monitorCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                var monitor = Task.Run(async () =>
+                {
+                    // The room pings every 20 s; silence past 90 s means the
+                    // socket died without a close frame reaching this side.
+                    while (!monitorCts.IsCancellationRequested)
+                    {
+                        try { await Task.Delay(15000, monitorCts.Token); }
+                        catch { return; }
+                        if (DateTime.UtcNow - stream.LastReceivedUtc > TimeSpan.FromSeconds(90))
+                        {
+                            AuditLog.Write("relay.stale", "no frame in 90 s, reconnecting");
+                            try { ws.Abort(); } catch { }
+                            return;
+                        }
+                    }
+                }, monitorCts.Token);
+                try
+                {
+                    await HandleStreamAsync(stream, "relay", ct);
+                }
+                finally
+                {
+                    monitorCts.Cancel();
+                    try { await monitor; } catch { }
+                }
             }
             catch (OperationCanceledException) { break; }
             catch (Exception ex)
