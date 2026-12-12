@@ -91,6 +91,8 @@ Verified with a local HTTP feed:
 | Installer silent install | Files, shortcuts, Run key, uninstall entry all present |
 | Installed 1.1.0 launch | Renders, host listening, version tag V1.1.0 |
 
+Evidence: `docs/lock.png` (forced lock) and `docs/update-banner.png` (allowed update).
+
 ## Distribution status — 2026-12-12
 
 - GitHub repository created and pushed: `MarkChristopherAlcantara/DeskPartner` (public).
