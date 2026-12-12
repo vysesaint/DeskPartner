@@ -144,9 +144,15 @@ moved to a clean account, `vysesaint`.
 - Version bumped to 1.3.0 (csproj, installer, `version.json`). Manifest now
   requires `min=1.3.0`; release assets must be published before the manifest is
   pushed, or 1.2.0 builds lock with nothing to download.
-- Blocked on deploy: `workers.dev` subdomain `relay` is unavailable; a
-  different subdomain must be registered on the account before `wrangler
-  deploy` can publish.
+- Cloudflare relay deployed at `https://deskpartner-relay.deskpartner.workers.dev`
+  (account subdomain `deskpartner`, worker `deskpartner-relay`, Durable Object
+  class `Room`). Verified E2E through the real edge on 2026-12-12: viewer
+  connected by device ID `394381454` from `actor=relay`, 38 frames at
+  1600x900, `session.open ... control=True` in the audit log.
+- Deploy note: the shared `relay` subdomain was unavailable; the account
+  subdomain was registered as `deskpartner`, so the worker serves at
+  `deskpartner-relay.deskpartner.workers.dev`. `relay/.wrangler/` stays out of
+  the repository (ignored).
 
 ## Fixes during testing
 

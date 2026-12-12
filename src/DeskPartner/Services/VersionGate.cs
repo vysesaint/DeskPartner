@@ -118,7 +118,7 @@ public static class VersionGate
             if (!res.IsSuccessStatusCode)
                 throw new HttpRequestException("HTTP " + (int)res.StatusCode);
 
-            var body = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
+            var body = (await res.Content.ReadAsStringAsync().ConfigureAwait(false)).TrimStart('\uFEFF');
             var manifest = JsonSerializer.Deserialize<VersionManifest>(body, ReadJson)
                            ?? throw new InvalidDataException("empty manifest");
 
@@ -215,7 +215,7 @@ public static class VersionGate
         {
             if (!File.Exists(CacheFile)) return;
             var m = JsonSerializer.Deserialize<VersionManifest>(
-                File.ReadAllText(CacheFile), ReadJson);
+                File.ReadAllText(CacheFile).TrimStart('\uFEFF'), ReadJson);
             if (m != null) Apply(m, "cache");
         }
         catch { }

@@ -23,8 +23,9 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-The first deploy prints the URL, e.g.
-`https://deskpartner-relay.<subdomain>.workers.dev`.
+The first deploy prints the URL. This project's worker is live at
+`https://deskpartner-relay.deskpartner.workers.dev` (workers.dev subdomain
+`deskpartner`, worker name `deskpartner-relay`).
 
 ## Enable in the app
 
