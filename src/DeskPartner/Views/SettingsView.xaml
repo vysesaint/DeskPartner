@@ -55,7 +55,7 @@
                     </StackPanel>
                     <CheckBox x:Name="AutoUpdateCheck" Style="{StaticResource Box}" Margin="2,8,0,0"
                               Content="Check for updates automatically" Click="AutoUpdate_Click" />
-                    <TextBlock Text="The publisher can retire older builds from the signed release manifest. A retired build locks the app and stops its listener until the current release is installed."
+                    <TextBlock Text="The publisher can retire older builds from the release manifest. A retired build locks the app and stops its listener until the current release is installed."
                                Style="{StaticResource MutedText}" Margin="26,6,0,0" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" />
 
                     <TextBlock Text="Storage" Style="{StaticResource Group}" />

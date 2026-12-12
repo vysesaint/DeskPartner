@@ -47,7 +47,7 @@ Installer (Inno Setup 6):
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\DeskPartner.iss
 ```
 
-Produces `dist\DeskPartner_Setup_v1.1.0_x64.exe`, a per-user install with
+Produces `dist\DeskPartner_Setup_v1.1.1_x64.exe`, a per-user install with
 shortcuts, an uninstall entry, and an optional sign-in startup task.
 
 ## Run

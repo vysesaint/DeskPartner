@@ -73,7 +73,7 @@ copy can be retired when a new build ships.
   **Download the latest version** / **Check again** / **Quit**.
 - Update banner on Remote Control for a non-mandatory newer version.
 - Settings › General › Updates: current version, Check now, automatic checks.
-- Version bumped to 1.1.0; audit entries `version.check`, `version.locked`,
+- Version bumped to 1.1.0 (patch 1.1.1 corrects the Settings note that called the manifest "signed"); audit entries `version.check`, `version.locked`,
   `version.unlocked`, `version.offline`.
 - Inno Setup installer: per-user install, Start Menu and desktop shortcuts,
   uninstall entry, optional sign-in startup task, AppMutex so setup closes a
@@ -94,7 +94,7 @@ Verified with a local HTTP feed:
 ## Distribution status — 2026-12-12
 
 - GitHub repository created and pushed: `MarkChristopherAlcantara/DeskPartner` (public).
-- Release `v1.1.0` published with `DeskPartner.exe`, `DeskPartner_Setup_v1.1.0_x64.exe`, `screenshot.png`, and `version.json`.
+- Release `v1.1.1` published with `DeskPartner.exe`, `DeskPartner_Setup_v1.1.1_x64.exe`, `screenshot.png`, and `version.json`.
 - Release manifest live at `version.json`; `min` is `1.1.0`, so any 1.0.0 copy is retired on its next successful check.
 - **External blocker observed:** the GitHub account is hidden from anonymous users. `github.com/MarkChristopherAlcantara`, `api.github.com/users/MarkChristopherAlcantara`, raw files, codeload, gists, and release assets all return 404 without authentication while the owner's API token works. The app therefore logs `version.offline` and fails open until GitHub restores public visibility. See `docs/RELEASES.md` troubleshooting.
 
