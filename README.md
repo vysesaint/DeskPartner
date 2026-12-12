@@ -62,7 +62,8 @@ The app refuses to run twice (single-instance mutex). State and audit live in `%
 `relay/` contains a Cloudflare Worker with one Durable Object per device ID. It
 moves opaque WebSocket frames between two devices; the TLS session still ends
 inside each device, so screen data, passwords, and files stay encrypted end to
-end.
+end. The app uses the deployed worker by default — no setup step. `RelayUrl`
+in `state.json` can override it.
 
 ```powershell
 cd relay
@@ -70,10 +71,8 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-Paste the printed `https://deskpartner-relay.<subdomain>.workers.dev` into
-Settings › Network and tick **Allow connections through the relay** on both
-devices. After that a 9-digit ID connects from any network without a port
-forward. See `relay/README.md` for details and limits.
+A 9-digit ID connects from any network without a port forward. See
+`relay/README.md` for details and limits.
 
 ## Known limits
 

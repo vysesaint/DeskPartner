@@ -154,6 +154,19 @@ moved to a clean account, `vysesaint`.
   `deskpartner-relay.deskpartner.workers.dev`. `relay/.wrangler/` stays out of
   the repository (ignored).
 
+## 1.3.1 - relay on by default - 2026-12-12
+
+- Relay is now invisible infrastructure: `RelayEnabled` defaults to `true`,
+  `RelayTransport.BaseUrl` falls back to the deployed worker
+  `https://deskpartner-relay.deskpartner.workers.dev`, and the whole
+  "Across the internet" block was removed from Settings › Network.
+- `state.json` keys remain for override: `RelayUrl` points at another worker,
+  `RelayEnabled=false` turns the relay off. There is no UI for either.
+- Device-ID trust is unchanged: consent, temporary/security password, indicator,
+  audit log, certificate pin.
+- 1.3.0 was replaced in place (assets and installer), version bumped to 1.3.1
+  for cache-clean installs.
+
 ## Fixes during testing
 
 | Symptom | Cause | Fix |

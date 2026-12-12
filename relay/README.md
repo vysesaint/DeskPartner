@@ -29,15 +29,10 @@ The first deploy prints the URL. This project's worker is live at
 
 ## Enable in the app
 
-Settings › Network › Across the internet:
-
-1. Paste the worker URL (`https://deskpartner-relay.<subdomain>.workers.dev`,
-   `wss://` also accepted).
-2. Tick **Allow connections through the relay**.
-
-Both devices need the same relay URL. The host joins its room when the
-listener starts; the viewer dials the room when a 9-digit ID is not found on
-the local network.
+Nothing to configure. DeskPartner uses this worker by default: the host joins
+its room when the listener starts, and a viewer dials the room when a 9-digit
+ID is not found on the local network. `RelayUrl` in `state.json` can point at a
+different worker; `RelayEnabled=false` turns the relay off.
 
 ## Limits
 

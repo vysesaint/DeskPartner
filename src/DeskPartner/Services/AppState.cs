@@ -26,7 +26,9 @@ public sealed class Settings
     public bool DiscoveryEnabled { get; set; } = true;
 
     // Internet relay: device-ID connections through the WebSocket relay worker.
-    public bool RelayEnabled { get; set; } = false;
+    // Internet relay: device-ID connections through the DeskPartner relay worker.
+    // Enabled by default; there is no UI. RelayUrl can override the built-in URL.
+    public bool RelayEnabled { get; set; } = true;
     public string RelayUrl { get; set; } = "";
 
     public string QualityPreset { get; set; } = "balanced"; // smooth | balanced | high

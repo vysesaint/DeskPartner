@@ -9,7 +9,16 @@ namespace DeskPartner.Services;
 /// </summary>
 public static class RelayTransport
 {
-    public static string BaseUrl => AppState.I.S.RelayUrl.Trim().TrimEnd('/');
+    public const string DefaultUrl = "https://deskpartner-relay.deskpartner.workers.dev";
+
+    public static string BaseUrl
+    {
+        get
+        {
+            var configured = AppState.I.S.RelayUrl.Trim();
+            return (configured.Length > 0 ? configured : DefaultUrl).TrimEnd('/');
+        }
+    }
 
     public static bool IsConfigured =>
         AppState.I.S.RelayEnabled && BaseUrl.Length >= 8;
