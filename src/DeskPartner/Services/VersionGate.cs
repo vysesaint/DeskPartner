@@ -31,10 +31,10 @@ public static class AppInfo
     // Publisher controls: push version.json to this path to raise `min`
     // (retires older builds) or set `locked` + `lockBelow` for a hard stop.
     public const string DefaultFeed =
-        "https://raw.githubusercontent.com/MarkChristopherAlcantara/DeskPartner/main/version.json";
+        "https://raw.githubusercontent.com/vysesaint/DeskPartner/main/version.json";
 
     public const string ReleasesUrl =
-        "https://github.com/MarkChristopherAlcantara/DeskPartner/releases/latest";
+        "https://github.com/vysesaint/DeskPartner/releases/latest";
 }
 
 /// <summary>

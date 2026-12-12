@@ -1,5 +1,5 @@
 #define MyAppName "DeskPartner"
-#define MyAppVersion "1.1.1"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "Independent build"
 #define MyAppExeName "DeskPartner.exe"
 #define MyAppId "{{57A8F8DE-4F87-46D5-93D4-1A28C5C43FE2}"

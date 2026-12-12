@@ -8,7 +8,7 @@ The published build has two moving parts beyond the executable:
 Both are public. The raw manifest is fetched from:
 
 ```
-https://raw.githubusercontent.com/MarkChristopherAlcantara/DeskPartner/main/version.json
+https://raw.githubusercontent.com/vysesaint/DeskPartner/main/version.json
 ```
 
 The app checks it a few seconds after launch and every six hours. The last
@@ -67,7 +67,7 @@ Raise `min` to the new version. Every older copy locks on its next check:
   "latest": "1.2.0",
   "min": "1.2.0",
   "locked": false,
-  "url": "https://github.com/MarkChristopherAlcantara/DeskPartner/releases/latest",
+  "url": "https://github.com/vysesaint/DeskPartner/releases/latest",
   "message": "DeskPartner 1.2.0 is required. Download it from the release page."
 }
 ```

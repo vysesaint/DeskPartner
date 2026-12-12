@@ -100,6 +100,22 @@ Evidence: `docs/lock.png` (forced lock) and `docs/update-banner.png` (allowed up
 - Release manifest live at `version.json`; `min` is `1.1.0`, so any 1.0.0 copy is retired on its next successful check.
 - **External blocker observed:** the GitHub account is hidden from anonymous users. `github.com/MarkChristopherAlcantara`, `api.github.com/users/MarkChristopherAlcantara`, raw files, codeload, gists, and release assets all return 404 without authentication while the owner's API token works. The app therefore logs `version.offline` and fails open until GitHub restores public visibility. See `docs/RELEASES.md` troubleshooting.
 
+## 1.2.0 — account migration — 2026-12-12
+
+The publishing account was hidden by GitHub after policy review. Distribution
+moved to a clean account, `vysesaint`.
+
+- `VersionGate` default feed and release URL now point at
+  `raw.githubusercontent.com/vysesaint/DeskPartner/main/version.json` and
+  `github.com/vysesaint/DeskPartner/releases/latest`.
+- `version.json` sets `latest=1.2.0`, `min=1.2.0`; README and `docs/RELEASES.md`
+  follow the new owner.
+- Installer and portable executable rebuilt at 1.2.0.
+- 1.1.x builds keep checking the old feed, which fails anonymously, so they fail
+  open instead of locking. Only 1.2.0+ sees the new feed.
+- The old account's five policy-violating repositories were deleted; the appeal
+  ticket is open. The old repository remains as a frozen mirror.
+
 ## Fixes during testing
 
 | Symptom | Cause | Fix |
