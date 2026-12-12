@@ -29,6 +29,7 @@ Legend: **Done** = implemented and exercised; **Limited** = implemented with a s
 | Relay host loop | Done | Host joins its room at start and reconnects after each session; listener unaffected |
 | Relay pairing limits | Done | One host + one viewer per room, 1 MB pre-host buffer, 15 s host-less timeout |
 | Relay trust model | Done | TLS thumbprint pinned from the first successful session (`DeviceRecord.Thumbprint`); consent and password still required |
+| Relay deployment | Live | `https://deskpartner-relay.deskpartner.workers.dev`; E2E through the Cloudflare edge on 2026-12-12: device ID `394381454`, `session.open actor=relay`, 38 frames at 1600x900 |
 | Wrong password handling | Done | Viewer overlay "Access denied", audit `auth.failed` |
 | Access disabled handling | Done | Host returns a clear AuthResult, audited `auth.denied` |
 | One session at a time | Limited | Later attempts are refused while a session is active |
