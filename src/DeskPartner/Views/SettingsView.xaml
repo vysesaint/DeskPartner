@@ -1,0 +1,231 @@
+<UserControl x:Class="DeskPartner.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource AppFont}">
+    <UserControl.Resources>
+        <Style x:Key="Group" TargetType="TextBlock" BasedOn="{StaticResource SectionText}">
+            <Setter Property="Margin" Value="2,26,0,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="34,8,34,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="2,4,0,10">
+            <RadioButton x:Name="TabGeneral" Style="{StaticResource SettingTab}" Content="General"
+                         GroupName="settabs" IsChecked="True" Checked="Tab_Checked" />
+            <RadioButton x:Name="TabDisplay" Style="{StaticResource SettingTab}" Content="Display"
+                         GroupName="settabs" Checked="Tab_Checked" />
+            <RadioButton x:Name="TabKbm" Style="{StaticResource SettingTab}" Content="Keyboard &amp; Mouse"
+                         GroupName="settabs" Checked="Tab_Checked" />
+            <RadioButton x:Name="TabSecurity" Style="{StaticResource SettingTab}" Content="Security"
+                         GroupName="settabs" Checked="Tab_Checked" />
+            <RadioButton x:Name="TabNetwork" Style="{StaticResource SettingTab}" Content="Network"
+                         GroupName="settabs" Checked="Tab_Checked" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,10">
+            <Grid>
+                <!-- GENERAL -->
+                <StackPanel x:Name="PanelGeneral">
+                    <TextBlock Text="Profile" Style="{StaticResource Group}" />
+                    <TextBlock Text="The name other devices see when you connect." Style="{StaticResource MutedText}" Margin="2,4,0,8" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="NameBox" Style="{StaticResource FieldBox}" Width="260" />
+                        <Button Style="{StaticResource GhostButton}" Content="Save" Height="38" Width="76" Margin="10,0,0,0"
+                                Click="SaveProfile_Click" />
+                    </StackPanel>
+                    <TextBlock Text="Stored locally in %LOCALAPPDATA%\DeskPartner. No account server is involved."
+                               Style="{StaticResource MutedText}" Margin="2,8,0,0" />
+
+                    <TextBlock Text="Autostart" Style="{StaticResource Group}" />
+                    <CheckBox x:Name="StartWindowsCheck" Style="{StaticResource Box}" Margin="2,10,0,0"
+                              Content="Start DeskPartner with Windows" Click="StartWindows_Click" />
+                    <TextBlock Text="Keep the app running to accept connections while you are away. Unattended access still follows the Security settings below."
+                               Style="{StaticResource MutedText}" Margin="26,6,0,0" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" />
+
+                    <TextBlock Text="Updates" Style="{StaticResource Group}" />
+                    <StackPanel Orientation="Horizontal" Margin="2,10,0,0">
+                        <TextBlock x:Name="VersionText" Text="DeskPartner" Style="{StaticResource BodyText}" VerticalAlignment="Center" />
+                        <Button x:Name="CheckNowBtn" Style="{StaticResource LinkButton}" Content="Check now"
+                                Margin="12,0,0,0" Click="CheckUpdates_Click" />
+                    </StackPanel>
+                    <CheckBox x:Name="AutoUpdateCheck" Style="{StaticResource Box}" Margin="2,8,0,0"
+                              Content="Check for updates automatically" Click="AutoUpdate_Click" />
+                    <TextBlock Text="The publisher can retire older builds from the signed release manifest. A retired build locks the app and stops its listener until the current release is installed."
+                               Style="{StaticResource MutedText}" Margin="26,6,0,0" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" />
+
+                    <TextBlock Text="Storage" Style="{StaticResource Group}" />
+                    <TextBlock Text="Received files" Style="{StaticResource LabelText}" Margin="2,10,0,4" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="DownloadDirBox" Style="{StaticResource FieldBox}" Width="330" IsReadOnly="True" />
+                        <Button Style="{StaticResource LinkButton}" Content="Open" Margin="14,0,0,0" Click="OpenDownloads_Click" />
+                    </StackPanel>
+                    <TextBlock Text="Session recordings" Style="{StaticResource LabelText}" Margin="2,12,0,4" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="RecordingsBox" Style="{StaticResource FieldBox}" Width="330" IsReadOnly="True" />
+                        <Button Style="{StaticResource LinkButton}" Content="Open" Margin="14,0,0,0" Click="OpenRecordings_Click" />
+                    </StackPanel>
+
+                    <TextBlock Text="About" Style="{StaticResource Group}" />
+                    <StackPanel Orientation="Horizontal" Margin="2,10,0,0">
+                        <TextBlock x:Name="AboutVersionText" Text="DeskPartner" Style="{StaticResource BodyText}" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource LinkButton}" Content="Details" Margin="12,0,0,0" Click="About_Click" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- DISPLAY -->
+                <StackPanel x:Name="PanelDisplay" Visibility="Collapsed">
+                    <TextBlock Text="Streaming quality" Style="{StaticResource Group}" />
+                    <TextBlock Text="Applied on the computer you connect to. Higher presets use more bandwidth."
+                               Style="{StaticResource MutedText}" Margin="2,4,0,10" />
+                    <RadioButton x:Name="QualitySmooth" Style="{StaticResource Choice}" GroupName="quality" Content="Smooth — 15 fps, 1280 px, lower bandwidth" Checked="Quality_Checked" Margin="2,4,0,0" />
+                    <RadioButton x:Name="QualityBalanced" Style="{StaticResource Choice}" GroupName="quality" Content="Balanced — 24 fps, 1600 px (recommended)" Checked="Quality_Checked" Margin="2,10,0,0" />
+                    <RadioButton x:Name="QualityHigh" Style="{StaticResource Choice}" GroupName="quality" Content="High — 30 fps, 1920 px, best clarity" Checked="Quality_Checked" Margin="2,10,0,0" />
+
+                    <TextBlock Text="Frame rate" Style="{StaticResource Group}" />
+                    <Grid Margin="2,8,0,0" Width="420" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="46" />
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="FpsSlider" Minimum="5" Maximum="60" TickFrequency="5" IsSnapToTickEnabled="False"
+                                VerticalAlignment="Center" ValueChanged="Fps_Changed" />
+                        <TextBlock x:Name="FpsValue" Grid.Column="1" Text="24 fps" Style="{StaticResource BodyText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                    </Grid>
+
+                    <TextBlock Text="Maximum resolution" Style="{StaticResource Group}" />
+                    <ComboBox x:Name="WidthCombo" Style="{StaticResource FieldCombo}" Width="230" Margin="2,8,0,0"
+                              SelectionChanged="Width_Changed">
+                        <ComboBoxItem Content="1280 px" Tag="1280" />
+                        <ComboBoxItem Content="1600 px" Tag="1600" />
+                        <ComboBoxItem Content="1920 px" Tag="1920" />
+                        <ComboBoxItem Content="2560 px" Tag="2560" />
+                        <ComboBoxItem Content="Native (up to 3840 px)" Tag="3840" />
+                    </ComboBox>
+
+                    <TextBlock Text="Image quality" Style="{StaticResource Group}" />
+                    <Grid Margin="2,8,0,0" Width="420" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="66" />
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="QualitySlider" Minimum="30" Maximum="90" TickFrequency="5" ValueChanged="Jpeg_Changed" VerticalAlignment="Center" />
+                        <TextBlock x:Name="JpegValue" Grid.Column="1" Text="62" Style="{StaticResource BodyText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                    </Grid>
+                    <TextBlock Text="The stream is JPEG frames over TLS. Lower quality reduces bandwidth; the desktop is still end-to-end encrypted."
+                               Style="{StaticResource MutedText}" Margin="2,10,0,0" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" />
+                </StackPanel>
+
+                <!-- KEYBOARD & MOUSE -->
+                <StackPanel x:Name="PanelKbm" Visibility="Collapsed">
+                    <TextBlock Text="Clipboard" Style="{StaticResource Group}" />
+                    <CheckBox x:Name="ClipboardCheck" Style="{StaticResource Box}" Margin="2,10,0,0"
+                              Content="Synchronise clipboard text both ways during a session" Click="Clipboard_Click" />
+                    <TextBlock Text="Large images and files on the clipboard are not synchronised."
+                               Style="{StaticResource MutedText}" Margin="26,6,0,0" />
+
+                    <TextBlock Text="Session" Style="{StaticResource Group}" />
+                    <CheckBox x:Name="SoundCheck" Style="{StaticResource Box}" Margin="2,10,0,0"
+                              Content="Play a sound when a session starts" Click="Sound_Click" />
+
+                    <TextBlock Text="Hotkeys in a session" Style="{StaticResource Group}" />
+                    <Grid Margin="2,8,0,0" MaxWidth="460" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="F11" FontFamily="Consolas" Style="{StaticResource BodyText}" />
+                        <TextBlock Grid.Column="1" Text="Toggle full screen" Style="{StaticResource BodyText}" />
+                        <TextBlock Grid.Row="1" Text="Esc" FontFamily="Consolas" Style="{StaticResource BodyText}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="Leave full screen" Style="{StaticResource BodyText}" />
+                        <TextBlock Grid.Row="2" Text="Ctrl+Shift+F" FontFamily="Consolas" Style="{StaticResource BodyText}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Show or hide the file panel" Style="{StaticResource BodyText}" />
+                    </Grid>
+                    <TextBlock Text="Ctrl+Alt+Delete cannot be sent by a user-mode application. Use the remote keyboard directly, or a service-based deployment."
+                               Style="{StaticResource MutedText}" Margin="2,12,0,0" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" />
+                </StackPanel>
+
+                <!-- SECURITY -->
+                <StackPanel x:Name="PanelSecurity" Visibility="Collapsed">
+                    <TextBlock Text="Authentication" Style="{StaticResource Group}" />
+                    <CheckBox x:Name="AllowAccessCheck" Style="{StaticResource Box}" Margin="2,10,0,0"
+                              Content="Allow access to this device" Click="AllowAccess_Click" />
+                    <CheckBox x:Name="ApprovalCheck" Style="{StaticResource Box}" Margin="26,10,0,0"
+                              Content="Ask me before anyone connects (recommended)" Click="Approval_Click" />
+                    <CheckBox x:Name="VerifySystemCheck" Style="{StaticResource Box}" Margin="26,10,0,0"
+                              Content="Also verify my Windows account password" Click="VerifySystem_Click" />
+
+                    <TextBlock Text="Accepted passwords" Style="{StaticResource Group}" />
+                    <RadioButton x:Name="AuthTemp" Style="{StaticResource Choice}" GroupName="authmode"
+                                 Content="Temporary password only" Checked="AuthMode_Checked" Margin="2,8,0,0" />
+                    <RadioButton x:Name="AuthSecurity" Style="{StaticResource Choice}" GroupName="authmode"
+                                 Content="Security password only" Checked="AuthMode_Checked" Margin="2,10,0,0" />
+                    <RadioButton x:Name="AuthEither" Style="{StaticResource Choice}" GroupName="authmode"
+                                 Content="Either temporary or security password" Checked="AuthMode_Checked" Margin="2,10,0,0" />
+
+                    <StackPanel Orientation="Horizontal" Margin="2,16,0,0">
+                        <Border Background="{StaticResource CardBg}" CornerRadius="8" Padding="12,7">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="SecurityPwdStatus" Text="No security password set" FontSize="12" Foreground="{StaticResource InkSoft}" VerticalAlignment="Center" />
+                                <Button x:Name="SecurityPwdBtn" Style="{StaticResource LinkButton}" Content="Set password" Margin="12,0,0,0" Click="SetSecurityPassword_Click" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <CheckBox x:Name="RotateCheck" Style="{StaticResource Box}" Margin="2,14,0,0"
+                              Content="Generate a new temporary password after every session" Click="Rotate_Click" />
+                    <CheckBox x:Name="SavePasswordsCheck" Style="{StaticResource Box}" Margin="2,10,0,0"
+                              Content="Remember passwords for devices I connect to" Click="SavePasswords_Click" />
+                    <TextBlock Text="Saved passwords are encrypted with Windows DPAPI for your user account only."
+                               Style="{StaticResource MutedText}" Margin="26,6,0,0" />
+
+                    <TextBlock Text="Activity" Style="{StaticResource Group}" />
+                    <Button Style="{StaticResource GhostButton}" Content="Open audit log" Height="36" Width="140"
+                            HorizontalAlignment="Left" Margin="2,10,0,0" Click="OpenAudit_Click" />
+                    <TextBlock x:Name="AuditPathText" Style="{StaticResource MutedText}" Margin="2,8,0,0" />
+                    <TextBlock Text="Every connection attempt, approval, rejection and session is written here. Nothing runs hidden: a banner is always visible while someone is connected."
+                               Style="{StaticResource MutedText}" Margin="2,10,0,0" TextWrapping="Wrap" MaxWidth="540" HorizontalAlignment="Left" />
+                </StackPanel>
+
+                <!-- NETWORK -->
+                <StackPanel x:Name="PanelNetwork" Visibility="Collapsed">
+                    <TextBlock Text="Listener" Style="{StaticResource Group}" />
+                    <TextBlock Text="Inbound port for remote sessions. Allow it through Windows Firewall when prompted."
+                               Style="{StaticResource MutedText}" Margin="2,4,0,8" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="PortBox" Style="{StaticResource FieldBox}" Width="120" />
+                        <Button Style="{StaticResource GhostButton}" Content="Apply" Height="38" Width="76" Margin="10,0,0,0"
+                                AutomationProperties.AutomationId="ApplyPortBtn"
+                                Click="ApplyPort_Click" />
+                        <TextBlock x:Name="PortStatus" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </StackPanel>
+                    <CheckBox x:Name="DiscoveryCheck" Style="{StaticResource Box}" Margin="2,14,0,0"
+                              Content="Announce this device on the local network (UDP 7421)" Click="Discovery_Click" />
+
+                    <TextBlock Text="Reachability" Style="{StaticResource Group}" />
+                    <TextBlock Text="Local addresses" Style="{StaticResource LabelText}" Margin="2,8,0,4" />
+                    <TextBlock x:Name="AddressesText" Style="{StaticResource BodyText}" FontFamily="Consolas" TextWrapping="Wrap" />
+
+                    <TextBlock Text="TLS certificate fingerprint (SHA-1)" Style="{StaticResource LabelText}" Margin="2,14,0,4" />
+                    <TextBlock x:Name="FingerprintText" Style="{StaticResource BodyText}" FontFamily="Consolas"
+                               TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
+                    <Button Style="{StaticResource LinkButton}" Content="Copy fingerprint" HorizontalAlignment="Left"
+                            Margin="2,6,0,0" Click="CopyFingerprint_Click" />
+
+                    <TextBlock Text="Across the internet" Style="{StaticResource Group}" />
+                    <TextBlock Text="Forward the listener port on your router to this PC, then connect with public-IP:port. A self-hosted relay is not included in this build; direct connections and LAN discovery are fully functional."
+                               Style="{StaticResource MutedText}" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" Margin="2,8,0,0" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

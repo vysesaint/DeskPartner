@@ -1,0 +1,106 @@
+# DeskPartner — Feature Checklist
+
+Legend: **Done** = implemented and exercised; **Limited** = implemented with a stated boundary; **Out** = deliberately not built, labelled in the UI.
+
+## Identity and access
+
+| Feature | Status | Evidence / boundary |
+|---|---|---|
+| 9-digit device ID | Done | Shown on Remote Control card and Device List, copy button |
+| 8-character temporary password | Done | Generated at first run, displayed with show/hide, copy and regenerate |
+| Password rotation after session | Done | `RotateTempAfterSession`; verified in `state.json` and UI after connect → stop |
+| Manual regenerate | Done | Pencil button rotates immediately and refreshes UI |
+| Security password (PBKDF2-SHA256, 120k) | Done | Settings › Security › Set password; auth modes temp / security / either |
+| Optional Windows account verification | Done | Settings › Security checkbox; `LogonUser` path |
+| Saved device passwords | Done | DPAPI-encrypted blob in `state.json`; opt-in per save dialog |
+| Single instance | Done | `Local\DeskPartner.SingleInstance` mutex |
+| Start with Windows | Done | Per-user `Run` registry key, reflected in Settings |
+
+## Connection
+
+| Feature | Status | Evidence / boundary |
+|---|---|---|
+| TLS 1.2/1.3, no plaintext | Done | `SslStream`, both ends require TLS |
+| Self-signed certificate, DPAPI protected | Done | `identity.pfx`, 10-year validity, thumbprint shown in Network tab |
+| Thumbprint pinning | Done | Discovered peers pin the advertised thumbprint; manual connections expose it |
+| LAN discovery (UDP 7421) | Done | Peer list on Remote Control, address + port + thumbprint |
+| Direct address connect | Done | `host:port` input; 9-digit ID resolves from discovery or saved devices |
+| Internet sessions | Limited | Manual `public-ip:port`; requires port forward or VPN. No relay service |
+| Wrong password handling | Done | Viewer overlay "Access denied", audit `auth.failed` |
+| Access disabled handling | Done | Host returns a clear AuthResult, audited `auth.denied` |
+| One session at a time | Limited | Later attempts are refused while a session is active |
+
+## Consent and control
+
+| Feature | Status | Evidence / boundary |
+|---|---|---|
+| Explicit consent dialog | Done | Shows client name, address, mode; Allow / Deny |
+| Auto-deny timeout | Done | 30 s without a response denies and audits |
+| Deny path | Done | Viewer shows "Access denied", audit `consent.deny` + `auth.rejected` |
+| Session indicator with Stop | Done | Topmost window, red Stop, closes viewer immediately |
+| Stop from viewer | Done | Disconnect button; audit `session.stop`/`session.close` |
+| Audit log | Done | JSON lines: app, host, consent, auth, session, password rotation |
+| Open audit log from UI | Done | Settings › Security › Open audit log |
+
+## Screen sharing
+
+| Feature | Status | Evidence / boundary |
+|---|---|---|
+| Live remote screen | Done | JPEG frames over TLS, cursor composited |
+| Monitor selection | Done | Host enumerates monitors; viewer Display menu switches |
+| Quality presets | Done | Smooth 1280/15/55, Balanced 1600/24/62, High 1920/30/72 |
+| Custom fps / width / JPEG | Done | Settings › Display sliders and combo |
+| Full-screen viewer | Done | F11 or title-bar double-click, Esc exits |
+| Frame rate / size / bitrate readout | Done | Status bar in session window |
+| Screenshot of remote screen | Done | Toolbar button saves the last frame |
+| Protected-content capture | Limited | GDI cannot capture some protected surfaces; stated in Screen Mgt |
+| Virtual display extension | Out | Labelled "NOT IN THIS BUILD"; no kernel driver |
+
+## Input and clipboard
+
+| Feature | Status | Evidence / boundary |
+|---|---|---|
+| Mouse move, buttons, wheel | Done | `SendInput`, normalized coordinates |
+| Keyboard forwarding | Done | Virtual-key down/up, release on focus loss |
+| Clipboard text sync | Done | Both directions, toggle in session and Settings |
+| Clipboard images/files | Out | Text only |
+| File transfer | Done | Browse remote drives, download to `Downloads`, upload into current remote folder |
+| Transfer progress and completion | Done | Progress bar, percentage, completed/failed notes |
+| Drag and drop | Out | Not implemented |
+
+## UI
+
+| Feature | Status | Evidence / boundary |
+|---|---|---|
+| DeskIn-like shell | Done | 224 px sidebar, light surfaces, blue accent, device cards, promo strip |
+| Remote Control page | Done | Device ID, temporary password, verify checkbox, address box, mode radios, Connect |
+| Device List | Done | Recent, saved, own device, search, connect actions, 3-device slot label |
+| Settings tabs | Done | General, Display, Keyboard & Mouse, Security, Network |
+| Screen Mgt | Done | Monitor list, live preview toggle, honest notes about capture limits |
+| DeskPartner AI (BETA) | Limited | Local diagnostics and target reachability test; no cloud model |
+| About window | Done | Version, build identity, licence note |
+| Toasts | Done | Consistent feedback for copy, save, connect errors |
+
+## Updates and distribution
+
+| Feature | Status | Evidence / boundary |
+|---|---|---|
+| Release manifest check | Done | `version.json` fetched at startup and every 6 h; cached locally |
+| Offline policy enforcement | Done | Last manifest is enforced without network; lock survives restart |
+| Update banner | Done | Remote Control page shows `latest` + download link when newer |
+| Publisher lock | Done | `min`, `locked`, `lockBelow`; lock screen stops the listener |
+| Lock screen actions | Done | Download latest, Check again, Quit |
+| Manual check | Done | Settings › General › Updates › Check now |
+| Automatic check toggle | Done | Settings › General, default on |
+| Silent self-update | Out | Deliberately not built; installing stays a user action |
+| Installer | Done | Inno Setup per-user install, shortcuts, uninstall entry, optional startup task |
+| Sign-in startup task | Done | Installer creates `HKCU\...\Run\DeskPartner`; Settings can toggle it |
+
+## Not included, by design
+
+- Vendor cloud relay and account system.
+- Mobile (iOS/Android), web viewer, browser access.
+- Virtual display driver, virtual audio device, camera redirection.
+- Remote wake, unattended access before login, UAC elevation service.
+- Multi-session concurrency.
+- Audio streaming, file drag-and-drop, clipboard images.

@@ -1,0 +1,175 @@
+<UserControl x:Class="DeskPartner.Views.RemoteControlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource AppFont}">
+    <UserControl.Resources>
+        <Style x:Key="BareInput" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="CaretBrush" Value="{StaticResource Accent}" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="11,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="34,12,34,24">
+            <Border x:Name="UpdateBanner" Visibility="Collapsed" Background="#FFEAF4FF" BorderBrush="#FFC9E2FF"
+                    BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="UpdateTitle" Text="Update available" FontSize="13" FontWeight="SemiBold" Foreground="#FF1B4F9C" />
+                        <TextBlock x:Name="UpdateSub" Text="" FontSize="12" Foreground="#FF4A6FA8" Margin="0,3,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Download" Height="32" Padding="16,0" Margin="14,0,0,0"
+                            Click="UpdateDownload_Click" FontSize="12" FontWeight="SemiBold" Foreground="White" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="#FF2F8CFF" CornerRadius="7" Padding="16,0">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+            <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="This Device" Style="{StaticResource TitleText}" Margin="0,0,0,14" />
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="46*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="54*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Card}" Height="86">
+                    <Grid>
+                        <TextBlock Text="Device ID" Style="{StaticResource LabelText}" VerticalAlignment="Top" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <TextBlock x:Name="DeviceIdValue" Text="000 000 000" FontSize="19" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Ink}" />
+                            <Button x:Name="CopyIdBtn" Style="{StaticResource IconButton}" FontFamily="{StaticResource IconFont}"
+                                    FontSize="14" Content="&#xE8C8;" Margin="10,0,0,-2" ToolTip="Copy device ID"
+                                    Click="CopyId_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Card}" Height="86">
+                    <Grid>
+                        <TextBlock Text="Temporary password" Style="{StaticResource LabelText}" VerticalAlignment="Top" />
+                        <CheckBox x:Name="PwdSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                  VerticalAlignment="Top" Checked="PwdSwitch_Changed" Unchecked="PwdSwitch_Changed" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <TextBlock x:Name="PwdValue" Text="········" FontSize="19" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Ink}" />
+                            <Button x:Name="PwdEye" Style="{StaticResource IconButton}" FontFamily="{StaticResource IconFont}"
+                                    FontSize="14" Content="&#xE890;" Margin="10,0,0,-2" ToolTip="Show password"
+                                    Click="TogglePwd_Click" />
+                            <Button Style="{StaticResource IconButton}" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                    Content="&#xE70F;" Margin="2,0,0,-2" ToolTip="Generate new password" Click="RegenPwd_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <CheckBox x:Name="VerifySysCheck" Grid.Row="2" Style="{StaticResource Box}" Margin="2,12,0,0"
+                      Content="Verify system password when connecting to this device" Click="VerifySys_Click" />
+
+            <TextBlock Grid.Row="3" Text="Control Remote Device" Style="{StaticResource TitleText}" Margin="0,26,0,14" />
+
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="9" Height="46"
+                        Background="White">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0">
+                            <TextBox x:Name="ConnectInput" Style="{StaticResource BareInput}" FontSize="14"
+                                     VerticalContentAlignment="Center" />
+                            <TextBlock x:Name="ConnectPlaceholder" Text="Enter device ID or address"
+                                       FontSize="14" Foreground="{StaticResource InkFaint}" Margin="13,0,0,0"
+                                       VerticalAlignment="Center" IsHitTestVisible="False" />
+                        </Grid>
+                        <Button Grid.Column="1" x:Name="StarBtn" Style="{StaticResource IconButton}"
+                                FontFamily="{StaticResource IconFont}" FontSize="15" Content="&#xE734;"
+                                ToolTip="Save this device" Click="Star_Click" />
+                        <Button Grid.Column="2" x:Name="RecentBtn" Style="{StaticResource IconButton}"
+                                FontFamily="{StaticResource IconFont}" FontSize="11" Content="&#xE70D;"
+                                ToolTip="Recent devices" Click="Recent_Click" Margin="0,0,6,0" />
+                    </Grid>
+                </Border>
+
+                <Button Grid.Column="1" x:Name="ConnectBtn" Style="{StaticResource PrimaryButton}" Width="112"
+                        Height="46" Margin="14,0,0,0" Content="Connect" Click="Connect_Click" />
+            </Grid>
+
+            <Grid Grid.Row="5" Margin="2,14,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="ModeControl" Style="{StaticResource Choice}" GroupName="mode"
+                                 Content="Remote control" IsChecked="True" />
+                    <RadioButton x:Name="ModeFiles" Style="{StaticResource Choice}" GroupName="mode"
+                                 Content="File Transfer" Margin="26,0,0,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Ellipse x:Name="ReadyDot" Width="7" Height="7" Fill="{StaticResource Green}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="ReadyText" Text="Ready to connect (E2E encryption active)" FontSize="12"
+                               Foreground="{StaticResource InkSoft}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="6" CornerRadius="10" Background="{StaticResource BannerGradient}" Margin="0,26,0,0"
+                    Height="74" VerticalAlignment="Top" ClipToBounds="True">
+                <Grid Margin="18,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Let someone control this device" Foreground="White" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="BannerSub" Text="Share your device ID and temporary password"
+                                   Foreground="#DCEBFF" FontSize="12" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Copy ID" Click="CopyId_Click" Height="34" Padding="16,0"
+                            Background="White" Foreground="#FF1E7BEF" BorderThickness="0" FontWeight="SemiBold"
+                            FontSize="12" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="White" CornerRadius="17" Padding="18,0">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

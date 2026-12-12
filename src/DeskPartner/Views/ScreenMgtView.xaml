@@ -1,0 +1,119 @@
+<UserControl x:Class="DeskPartner.Views.ScreenMgtView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource AppFont}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="34,10,34,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="Screen Management" Style="{StaticResource TitleText}" />
+                <TextBlock Text="Inspect the displays this device can share, and check the capture pipeline before a session."
+                           Style="{StaticResource MutedText}" Margin="0,6,0,18" />
+            </StackPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="42*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="58*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Displays on this PC" Style="{StaticResource SectionText}" />
+                            <Button Style="{StaticResource LinkButton}" Content="Refresh" HorizontalAlignment="Right"
+                                    Click="RefreshMonitors_Click" />
+                        </Grid>
+                        <ItemsControl x:Name="MonitorList" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="White" CornerRadius="8" Padding="12,9" Margin="0,4">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="34" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="30" Height="26" CornerRadius="6" Background="#FFEAF3FF">
+                                                <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                                           Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{StaticResource InkFaint}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Badge}" FontSize="10" Foreground="{StaticResource Accent}"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Displays are captured with GDI. Protected content and secure desktops are not captured."
+                                   Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Capture preview" Style="{StaticResource SectionText}" />
+                            <CheckBox x:Name="PreviewToggle" Style="{StaticResource Switch}" HorizontalAlignment="Right"
+                                      Checked="PreviewToggle_Changed" Unchecked="PreviewToggle_Changed" />
+                        </Grid>
+                        <Border Background="#FF0C1017" CornerRadius="8" Margin="0,10,0,0" Height="220" ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="PreviewImage" Stretch="Uniform" />
+                                <TextBlock x:Name="PreviewHint" Text="Preview paused" Foreground="#FF7D8A9C" FontSize="12"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Grid Margin="0,10,0,0">
+                            <TextBlock x:Name="PreviewStatus" Text="Starting preview…" Style="{StaticResource MutedText}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="640 px · JPEG 45 · 700 ms" Style="{StaticResource MutedText}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="2" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="View another screen" Style="{StaticResource SectionText}" />
+                        <TextBlock Text="Open a session to view or control another device's screen in real time."
+                                   Style="{StaticResource BodyText}" TextWrapping="Wrap" Margin="0,6,0,10" />
+                        <Button Style="{StaticResource GhostButton}" Content="Open Remote Control" Height="34" Width="160"
+                                HorizontalAlignment="Left" Click="OpenRemote_Click" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Card}" Background="#FFF7F8FA">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Extend this display" Style="{StaticResource SectionText}" Foreground="{StaticResource InkSoft}" />
+                            <Border Background="#FFEDF1F6" CornerRadius="4" Padding="5,1" Margin="8,2,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="NOT IN THIS BUILD" FontSize="8" FontWeight="Bold" Foreground="#FF8A93A3" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="A virtual display driver would be required. This independent build does not install kernel display drivers."
+                                   Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

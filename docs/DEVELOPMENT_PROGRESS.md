@@ -1,0 +1,117 @@
+# DeskPartner — Development Progress
+
+Date: 2026-12-12
+Workspace: `Desktop Partner/src/DeskPartner`
+Runtime: .NET 8.0.428, WPF `net8.0-windows`, no external packages.
+
+## Phase log
+
+### 1. Analysis — complete
+- Inventoried the DeskIn installation: Flutter shell (`data/app.so`), native transport (`zrtc.dll`), helper process (`zagent.exe`), driver packages, `config.ini`.
+- Extracted observable behaviour and strings; captured reference screenshots of Remote Control, Device List, Settings tabs, Screen Mgt.
+- Derived the product model: device ID + rotating temporary password, explicit consent, encrypted relay session, session indicator, file transfer, multi-monitor.
+- Boundary set: no proprietary code or assets, no vendor cloud, no kernel drivers.
+
+### 2. Architecture — complete
+- C# WPF on .NET 8, self-contained networking, no NuGet dependencies.
+- TLS server/client (`SslStream`), self-signed certificate with DPAPI, thumbprint pinning.
+- Custom binary protocol with 5-byte framing and typed messages.
+- UDP discovery 7421; TCP listener default 7420.
+- WPF views for every page; services for host, viewer, capture, injection, state, audit.
+- See `ARCHITECTURE.md`.
+
+### 3. UI — complete
+- Sidebar shell with Remote Control, Device List, Settings, Screen Mgt, DeskPartner AI (BETA).
+- Remote Control card layout, device ID and password display, regenerate, verify-system checkbox, address input with favourite/history affordances, Remote control / File Transfer modes, Connect, share banner.
+- Settings: General, Display, Keyboard & Mouse, Security, Network.
+- Screen Mgt: monitor list, preview toggle, honest kernel-driver exclusion.
+- Agent page: seven local checks, target reachability test, explicit "what this build does not include".
+- Session window: dark viewing surface, toolbar (display, quality, clipboard, screenshot, fullscreen, files, disconnect), file panel, overlay states, status readout.
+
+### 4. Core features — complete
+- Host: TLS accept, Hello/HelloAck, password and Windows logon verification, consent dialog, session loop, capture, input, clipboard, file service.
+- Viewer: connect, auth, frame decode, input send, clipboard, file operations, ping watchdog, reconnect-free failure states.
+- Password rotation after session; audit of every transition.
+- Persistence of settings/devices; atomic writes.
+
+### 5. Testing — complete for the implemented surface
+
+| Test | Result |
+|---|---|
+| Release build, warnings as configured | Success |
+| Control session via `127.0.0.1:7420` (self-connect) | Frame stream, indicator, Stop, audit trail |
+| Consent Allow | `consent.allow` → `session.open` → `session.close` |
+| Consent Deny | `consent.deny` → `auth.rejected`; viewer "Access denied" |
+| Wrong password | `auth.failed`; viewer "Access denied" with password message |
+| Temporary password rotation after session | `state.json` and Remote Control card both show the new password |
+| Manual regenerate | Card updates, audit `password.rotate` |
+| File download | `hello.txt` 47 B into `Downloads`, content verified |
+| File upload | `dp_upload.txt` 29 B into remote folder, content verified |
+| Transfer UI | Progress bar / percent, "Upload finished" state, no overlap |
+| Port rebind | Settings › Network 7420 → 7430 → 7420, listener confirmed via `netstat`, audited |
+| Page rendering | All five pages and all five Settings tabs captured and reviewed |
+| Published single-file build | Launch, render, control session, consent, Stop, password rotation |
+| Graceful host stop | Viewer shows "Session ended: The remote device ended the session." |
+
+### 6. Finalisation — complete
+- Done: README, analysis, architecture, feature checklist, this log.
+- Done: screenshots reviewed against reference; layout, spacing, and accents aligned.
+- Done: warning-free Release build (0 warnings, 0 errors).
+- Done: published self-contained single-file executable `dist\DeskPartner.exe` (71.7 MB, win-x64). Launched, rendered correctly, and passed a full connect → consent Allow → live session → Stop cycle including temporary password rotation.
+- Done: graceful session end. The host now sends a Disconnect frame with a reason before closing; the viewer shows "Session ended: The remote device ended the session." instead of a generic connection loss.
+
+## 1.1.0 — publisher lock and distribution
+
+Added on request: a release manifest the publisher controls, so any distributed
+copy can be retired when a new build ships.
+
+- `VersionGate` fetches `version.json` at startup and every six hours, caches the
+  last response, and enforces it offline.
+- Fields: `latest` (update banner), `min` (oldest allowed), `locked` + `lockBelow`
+  (hard stop), `url`, `message`.
+- On lock: full-window lock card, listener stopped, active sessions ended,
+  **Download the latest version** / **Check again** / **Quit**.
+- Update banner on Remote Control for a non-mandatory newer version.
+- Settings › General › Updates: current version, Check now, automatic checks.
+- Version bumped to 1.1.0; audit entries `version.check`, `version.locked`,
+  `version.unlocked`, `version.offline`.
+- Inno Setup installer: per-user install, Start Menu and desktop shortcuts,
+  uninstall entry, optional sign-in startup task, AppMutex so setup closes a
+  running instance.
+- Repository prepared with `version.json`, `.gitignore`, and `docs/RELEASES.md`.
+
+Verified with a local HTTP feed:
+
+| Test | Result |
+|---|---|
+| Manifest `min=9.9.9` | Lock card rendered, `version.locked`, listener stopped |
+| Lock + failed retry | `version.offline`, stayed locked, no listener |
+| Manifest `min=1.0.0`, `latest=1.2.0` + Check again | Unlocked, listener restarted, update banner shown |
+| Offline restart with cached policy | Lock persisted from cache (same code path) |
+| Installer silent install | Files, shortcuts, Run key, uninstall entry all present |
+| Installed 1.1.0 launch | Renders, host listening, version tag V1.1.0 |
+
+## Fixes during testing
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| File list returned items but names empty | `JsonSerializer.Deserialize` used default case-sensitive options on camelCase JSON | Added case-insensitive options in `ViewerClient` |
+| Viewer title bar covered the file panel header | Panel started at 0,0 under the 56 px top bar | File panel top margin 56, width 398 |
+| Transfer label overlapped percentage | Both text blocks shared one grid cell | Label right margin 54 px |
+| "Access denied" overlay later showed "Waiting for approval…" | Slow-hint dispatcher timer fired after the failure | Timer stopped in `Fail()` |
+| File-mode session kept screenshot/fullscreen controls | Toolbar built for screen sharing only | Hidden in file-transfer mode |
+| File rows unreadable by UI automation | No accessible name on list items | Bound `AutomationProperties.Name` to file name |
+| Stale temporary password after automatic rotation | Old binary during a test run; UI refresh path itself is correct | Rebuilt and re-ran connect → stop; card and state now match |
+
+## Test harness notes
+
+- Window discovery in this environment is unreliable through UI Automation root children for owned WPF windows. Tests enumerate top-level windows with `EnumWindows` and drive controls via UI Automation patterns.
+- Window titles use an em dash (`DeskPartner — 127.0.0.1:7420`), not a hyphen.
+- Screen capture of obscured windows uses `PrintWindow(..., PW_RENDERFULLCONTENT)`, not `CopyFromScreen`.
+- The single-instance mutex means the self-test connects a running app to itself; screen recursion is expected.
+
+## Open items
+
+- Publish profile: framework-dependent folder and optional single-file executable.
+- Optional polish: password warning glyph on the temporary-password card, session toolbar compression on narrow windows.
+- No known functional defects in the tested surface.

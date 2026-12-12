@@ -1,0 +1,72 @@
+<UserControl x:Class="DeskPartner.Views.AgentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource AppFont}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="34,10,34,24">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="DeskPartner Agent" Style="{StaticResource TitleText}" />
+                <Border Background="#FFFFD54F" CornerRadius="4" Padding="5,1" Margin="9,3,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="BETA" FontSize="9" FontWeight="Bold" Foreground="#FF7A5200" />
+                </Border>
+            </StackPanel>
+            <TextBlock Text="Local diagnostics for your connection. Everything runs on this PC; no cloud service is contacted."
+                       Style="{StaticResource MutedText}" Margin="0,6,0,18" />
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Connection doctor" Style="{StaticResource SectionText}" />
+                            <TextBlock Text="Checks the listener, encryption, discovery and capture pipeline."
+                                       Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Button x:Name="RunBtn" Style="{StaticResource PrimaryButton}" Content="Run checks" Height="36"
+                                Width="118" HorizontalAlignment="Right" VerticalAlignment="Center" Click="RunChecks_Click" />
+                    </Grid>
+                    <ItemsControl x:Name="ResultsList" Margin="0,12,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="22" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                               Foreground="{Binding Brush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{StaticResource InkSoft}"
+                                                   TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="Test a target" Style="{StaticResource SectionText}" />
+                    <TextBlock Text="Check whether a device ID or address answers on the network."
+                               Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBox x:Name="TargetBox" Style="{StaticResource FieldBox}" Width="300" />
+                        <Button Style="{StaticResource GhostButton}" Content="Test" Width="86" Height="38" Margin="10,0,0,0"
+                                Click="TestTarget_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="TargetResult" Style="{StaticResource BodyText}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="What this build does not include" Style="{StaticResource SectionText}" />
+                    <TextBlock Style="{StaticResource BodyText}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="Cloud accounts, a hosted relay for NAT traversal, mobile clients, virtual display drivers, audio streaming and remote printing. Direct LAN and forwarded-port connections are fully implemented." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,189 @@
+<Window x:Class="DeskPartner.Views.SessionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="DeskPartner Session" Width="1220" Height="780" MinWidth="760" MinHeight="520"
+        WindowStyle="None" WindowStartupLocation="CenterScreen" Background="#FF0C1017"
+        FontFamily="{StaticResource AppFont}" UseLayoutRounding="True">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="0" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Background="#FF0C1017">
+            <Image x:Name="ScreenImage" Stretch="Uniform" Focusable="True"
+                   RenderOptions.BitmapScalingMode="LowQuality" SnapsToDevicePixels="True"
+                   MouseDown="ScreenImage_MouseDown" MouseUp="ScreenImage_MouseUp" MouseWheel="ScreenImage_MouseWheel" />
+            <TextBlock x:Name="FilesOnlyHint" Text="File transfer session — the remote screen is not shared."
+                       Foreground="#FF9AA6B8" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Visibility="Collapsed" />
+
+            <!-- File panel -->
+            <Border x:Name="FilePanel" Width="398" Margin="0,56,0,0" HorizontalAlignment="Right" Background="White"
+                    Visibility="Collapsed" BorderBrush="#FFE3E9F2" BorderThickness="1">
+                <Grid Margin="14,12,14,12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <TextBlock Text="Remote files" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource IconButton}" Content="&#xE8BB;" HorizontalAlignment="Right"
+                                Click="CloseFiles_Click" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,10,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource IconButton}" Content="&#xE72B;" ToolTip="Up one level" Click="FileUp_Click" />
+                        <TextBox x:Name="RemotePathBox" Grid.Column="1" Style="{StaticResource FieldBox}" Height="32" FontSize="11"
+                                 Margin="6,0,6,0" KeyDown="RemotePath_KeyDown" />
+                        <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE72C;" ToolTip="Refresh" Click="RefreshFiles_Click" AutomationProperties.AutomationId="RefreshBtn" />
+                        <Button Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE898;" ToolTip="Upload a file here" Click="Upload_Click" AutomationProperties.AutomationId="UploadBtn" />
+                    </Grid>
+
+                    <ListBox x:Name="RemoteList" Grid.Row="2" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="RemoteList_DoubleClick">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="6,6" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding IconGlyph}" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                               Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" Margin="4,0,8,0" />
+                                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="10"
+                                               Foreground="{StaticResource InkFaint}" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="3" Margin="0,8,0,0">
+                        <Grid>
+                            <TextBlock x:Name="TransferLabel" Text="No transfers" FontSize="11" Foreground="{StaticResource InkSoft}"
+                                       Margin="0,0,54,0" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="TransferPct" Text="" FontSize="11" Foreground="{StaticResource InkFaint}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar x:Name="TransferBar" Height="4" Margin="0,5,0,0" Minimum="0" Maximum="100"
+                                     Foreground="{StaticResource Accent}" Background="#FFE9EEF6" BorderThickness="0" />
+                        <TextBlock Text="Double-click a file to download it. Uploads land in the folder shown above."
+                                   Style="{StaticResource MutedText}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Button Grid.Row="4" Style="{StaticResource GhostButton}" Content="Open downloads folder" Height="32"
+                            Margin="0,8,0,0" Click="OpenDownloads_Click" />
+                </Grid>
+            </Border>
+
+            <!-- Toolbar -->
+            <Border x:Name="TopBar" VerticalAlignment="Top" Margin="10" CornerRadius="10" Background="#F5F8FDFF"
+                    BorderBrush="#FFE1E8F2" BorderThickness="1" Padding="10,7">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" MouseLeftButtonDown="Bar_MouseDown">
+                        <Border Width="30" Height="26" CornerRadius="7" Background="{StaticResource PrimaryGradient}">
+                            <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Margin="9,0,10,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="DeviceNameText" Text="Connecting…" FontSize="12" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="ConnDot" Width="6" Height="6" Fill="{StaticResource Amber}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ConnStateText" Text="Connecting" FontSize="10" Foreground="{StaticResource InkFaint}" Margin="5,0,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel x:Name="StreamControls" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="Display" FontSize="11" Foreground="{StaticResource InkFaint}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <ComboBox x:Name="MonitorCombo" Width="190" Height="30" FontSize="11" VerticalContentAlignment="Center"
+                                  SelectionChanged="Monitor_Changed" />
+                        <TextBlock Text="Quality" FontSize="11" Foreground="{StaticResource InkFaint}" VerticalAlignment="Center" Margin="12,0,6,0" />
+                        <ComboBox x:Name="QualityCombo" Width="116" Height="30" FontSize="11" VerticalContentAlignment="Center"
+                                  SelectionChanged="Quality_Changed" />
+                        <CheckBox x:Name="ClipToggle" Style="{StaticResource Switch}" Margin="14,0,0,0" VerticalAlignment="Center"
+                                  ToolTip="Clipboard sync" Checked="Clip_Toggled" Unchecked="Clip_Toggled" />
+                        <TextBlock Text="Clipboard" FontSize="11" Foreground="{StaticResource InkFaint}" VerticalAlignment="Center" Margin="7,0,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="FilesBtn" Style="{StaticResource IconButton}" Content="&#xE8B7;" ToolTip="Remote files (Ctrl+Shift+F)"
+                                Click="ToggleFiles_Click" />
+                        <Button x:Name="ShotBtn" Style="{StaticResource IconButton}" Content="&#xE722;" ToolTip="Save screenshot" Click="Screenshot_Click" />
+                        <Button x:Name="FullBtn" Style="{StaticResource IconButton}" Content="&#xE740;" ToolTip="Full screen (F11)" Click="Fullscreen_Click" />
+                        <Button Style="{StaticResource IconButton}" Content="&#xE921;" ToolTip="Minimize" Click="Min_Click" />
+                        <Button Style="{StaticResource IconButton}" Content="&#xE8BB;" ToolTip="Close" Click="Close_Click" />
+                        <Button Content="Disconnect" Height="30" Padding="12,0" Margin="8,0,0,0" Cursor="Hand"
+                                Background="#FFFF5A5F" Foreground="White" BorderThickness="0" FontSize="11" FontWeight="SemiBold"
+                                Click="Disconnect_Click">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="b" Background="#FFFF5A5F" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#FFE8454B" /></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Status pill -->
+            <Border x:Name="StatusPill" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="12"
+                    Background="#CC1B2130" CornerRadius="7" Padding="10,5" Visibility="Collapsed">
+                <TextBlock x:Name="StatusText" Text="" Foreground="#FFD8E1EE" FontSize="11" FontFamily="Consolas" />
+            </Border>
+
+            <!-- Loading / error overlay -->
+            <Grid x:Name="Overlay" Background="#F20C1017">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
+                    <Border Width="56" Height="48" CornerRadius="14" Background="{StaticResource PrimaryGradient}" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="24" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock x:Name="OverlayTitle" Text="Connecting…" Foreground="White" FontSize="17" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" Margin="0,18,0,0" />
+                    <TextBlock x:Name="OverlaySub" Text="Opening an encrypted channel" Foreground="#FF9AAABB" FontSize="12"
+                               HorizontalAlignment="Center" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center" />
+                    <ProgressBar x:Name="OverlayBar" IsIndeterminate="True" Height="3" Width="240" Margin="0,18,0,0"
+                                 Background="#FF1E2733" Foreground="{StaticResource Accent}" BorderThickness="0" />
+                    <Button x:Name="OverlayCloseBtn" Style="{StaticResource GhostButton}" Content="Close" Width="96"
+                            HorizontalAlignment="Center" Margin="0,20,0,0" Visibility="Collapsed" Click="Close_Click" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
