@@ -34,6 +34,11 @@ public partial class SessionWindow : Window
     private long _bytesSince;
     private DateTime _trafficStamp = DateTime.UtcNow;
     private int _kbps;
+    private long _applied;
+    private long _decodeMs;
+    private long _applyMs;
+    private long _ageSum;
+    private long _ageN;
     private DateTime _lastMove = DateTime.MinValue;
     private int _lastNx = -1, _lastNy = -1;
     private readonly HashSet<int> _pressedKeys = new();
@@ -192,7 +197,7 @@ public partial class SessionWindow : Window
     {
         Interlocked.Increment(ref _frames);
         Interlocked.Add(ref _bytesSince, jpeg.Length);
-        _jobs.Enqueue(new FrameJob(jpeg, 0, 0, true, w, h));
+        _jobs.Enqueue(new FrameJob(jpeg, 0, 0, true, w, h, DateTime.UtcNow));
         _jobSignal.Release();
     }
 
@@ -200,11 +205,11 @@ public partial class SessionWindow : Window
     {
         Interlocked.Increment(ref _frames);
         Interlocked.Add(ref _bytesSince, jpeg.Length);
-        _jobs.Enqueue(new FrameJob(jpeg, x, y, false, fw, fh));
+        _jobs.Enqueue(new FrameJob(jpeg, x, y, false, fw, fh, DateTime.UtcNow));
         _jobSignal.Release();
     }
 
-    private readonly record struct FrameJob(byte[] Jpeg, int X, int Y, bool Full, int W, int H);
+    private readonly record struct FrameJob(byte[] Jpeg, int X, int Y, bool Full, int W, int H, DateTime At);
 
     private readonly System.Collections.Concurrent.ConcurrentQueue<FrameJob> _jobs = new();
     private readonly SemaphoreSlim _jobSignal = new(0);
@@ -223,7 +228,9 @@ public partial class SessionWindow : Window
             {
                 try
                 {
+                    var decWatch = Stopwatch.StartNew();
                     if (!TryDecode(job.Jpeg, out var px, out int pw, out int ph)) continue;
+                    Interlocked.Add(ref _decodeMs, decWatch.ElapsedMilliseconds);
                     await Dispatcher.InvokeAsync(() => ApplyFrame(job, px, pw, ph));
                 }
                 catch { }
@@ -267,6 +274,7 @@ public partial class SessionWindow : Window
 
     private void ApplyFrame(FrameJob job, byte[] pixels, int pw, int ph)
     {
+        var applyWatch = Stopwatch.StartNew();
         try
         {
             if (job.Full)
@@ -276,7 +284,6 @@ public partial class SessionWindow : Window
                     _bitmap.WritePixels(new Int32Rect(0, 0, pw, ph), pixels, pw * 3, 0);
                 _frameW = pw;
                 _frameH = ph;
-                UpdateStatus();
                 return;
             }
 
@@ -292,9 +299,15 @@ public partial class SessionWindow : Window
             int ch = Math.Min(ph, _frameH - y);
             if (cw <= 0 || ch <= 0) return;
             _bitmap.WritePixels(new Int32Rect(x, y, cw, ch), pixels, pw * 3, 0);
-            UpdateStatus();
         }
         catch { }
+        finally
+        {
+            Interlocked.Increment(ref _applied);
+            Interlocked.Add(ref _applyMs, applyWatch.ElapsedMilliseconds);
+            Interlocked.Add(ref _ageSum, (long)(DateTime.UtcNow - job.At).TotalMilliseconds);
+            Interlocked.Increment(ref _ageN);
+        }
     }
 
     private void EnsureBitmap(int w, int h)
@@ -307,7 +320,7 @@ public partial class SessionWindow : Window
     private void UpdateStatus()
     {
         var now = DateTime.UtcNow;
-        if ((now - _fpsStamp).TotalSeconds >= 1)
+        if ((now - _fpsStamp).TotalSeconds >= 0.9)
         {
             _fps = (int)(_frames / (now - _fpsStamp).TotalSeconds);
             _frames = 0;
@@ -315,6 +328,17 @@ public partial class SessionWindow : Window
             _kbps = (int)(_bytesSince / 1024.0 / Math.Max(0.5, (now - _trafficStamp).TotalSeconds));
             _bytesSince = 0;
             _trafficStamp = now;
+
+            if (Diag.Enabled)
+            {
+                long applied = Interlocked.Exchange(ref _applied, 0);
+                long dec = Interlocked.Exchange(ref _decodeMs, 0);
+                long app = Interlocked.Exchange(ref _applyMs, 0);
+                long age = Interlocked.Exchange(ref _ageSum, 0);
+                long ageN = Interlocked.Exchange(ref _ageN, 0);
+                Diag.Note("vdiag",
+                    $"recv={_fps} applied={applied} q={_jobs.Count} dec={dec}ms apply={app}ms age={(ageN > 0 ? age / ageN : 0)}ms kb={_kbps}");
+            }
         }
         if (_frameW > 0)
         {
@@ -338,9 +362,9 @@ public partial class SessionWindow : Window
     {
         var s = AppState.I.S;
         int w = s.MaxWidth, fps = s.MaxFps, q = s.JpegQuality;
-        if (QualityCombo.SelectedIndex == 0) { w = 1280; fps = 15; q = 55; }
-        else if (QualityCombo.SelectedIndex == 2) { w = 1920; fps = 30; q = 72; }
-        else { w = 1600; fps = 24; q = 62; }
+        if (QualityCombo.SelectedIndex == 0) { w = 1280; fps = 30; q = 55; }
+        else if (QualityCombo.SelectedIndex == 2) { w = 1920; fps = 60; q = 80; }
+        else { w = 1600; fps = 45; q = 70; }
         _client.SetQuality(w, fps, q);
     }
 

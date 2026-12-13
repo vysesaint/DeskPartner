@@ -1,4 +1,4 @@
-# DeskPartner â€” Development Progress
+# DeskPartner Ã¢â‚¬â€ Development Progress
 
 Date: 2026-12-12
 Workspace: `Desktop Partner/src/DeskPartner`
@@ -6,13 +6,13 @@ Runtime: .NET 8.0.428, WPF `net8.0-windows`, no external packages.
 
 ## Phase log
 
-### 1. Analysis â€” complete
+### 1. Analysis Ã¢â‚¬â€ complete
 - Inventoried the DeskIn installation: Flutter shell (`data/app.so`), native transport (`zrtc.dll`), helper process (`zagent.exe`), driver packages, `config.ini`.
 - Extracted observable behaviour and strings; captured reference screenshots of Remote Control, Device List, Settings tabs, Screen Mgt.
 - Derived the product model: device ID + rotating temporary password, explicit consent, encrypted relay session, session indicator, file transfer, multi-monitor.
 - Boundary set: no proprietary code or assets, no vendor cloud, no kernel drivers.
 
-### 2. Architecture â€” complete
+### 2. Architecture Ã¢â‚¬â€ complete
 - C# WPF on .NET 8, self-contained networking, no NuGet dependencies.
 - TLS server/client (`SslStream`), self-signed certificate with DPAPI, thumbprint pinning.
 - Custom binary protocol with 5-byte framing and typed messages.
@@ -20,7 +20,7 @@ Runtime: .NET 8.0.428, WPF `net8.0-windows`, no external packages.
 - WPF views for every page; services for host, viewer, capture, injection, state, audit.
 - See `ARCHITECTURE.md`.
 
-### 3. UI â€” complete
+### 3. UI Ã¢â‚¬â€ complete
 - Sidebar shell with Remote Control, Device List, Settings, Screen Mgt, DeskPartner AI (BETA).
 - Remote Control card layout, device ID and password display, regenerate, verify-system checkbox, address input with favourite/history affordances, Remote control / File Transfer modes, Connect, share banner.
 - Settings: General, Display, Keyboard & Mouse, Security, Network.
@@ -28,39 +28,39 @@ Runtime: .NET 8.0.428, WPF `net8.0-windows`, no external packages.
 - Agent page: seven local checks, target reachability test, explicit "what this build does not include".
 - Session window: dark viewing surface, toolbar (display, quality, clipboard, screenshot, fullscreen, files, disconnect), file panel, overlay states, status readout.
 
-### 4. Core features â€” complete
+### 4. Core features Ã¢â‚¬â€ complete
 - Host: TLS accept, Hello/HelloAck, password and Windows logon verification, consent dialog, session loop, capture, input, clipboard, file service.
 - Viewer: connect, auth, frame decode, input send, clipboard, file operations, ping watchdog, reconnect-free failure states.
 - Password rotation after session; audit of every transition.
 - Persistence of settings/devices; atomic writes.
 
-### 5. Testing â€” complete for the implemented surface
+### 5. Testing Ã¢â‚¬â€ complete for the implemented surface
 
 | Test | Result |
 |---|---|
 | Release build, warnings as configured | Success |
 | Control session via `127.0.0.1:7420` (self-connect) | Frame stream, indicator, Stop, audit trail |
-| Consent Allow | `consent.allow` â†’ `session.open` â†’ `session.close` |
-| Consent Deny | `consent.deny` â†’ `auth.rejected`; viewer "Access denied" |
+| Consent Allow | `consent.allow` Ã¢â€ â€™ `session.open` Ã¢â€ â€™ `session.close` |
+| Consent Deny | `consent.deny` Ã¢â€ â€™ `auth.rejected`; viewer "Access denied" |
 | Wrong password | `auth.failed`; viewer "Access denied" with password message |
 | Temporary password rotation after session | `state.json` and Remote Control card both show the new password |
 | Manual regenerate | Card updates, audit `password.rotate` |
 | File download | `hello.txt` 47 B into `Downloads`, content verified |
 | File upload | `dp_upload.txt` 29 B into remote folder, content verified |
 | Transfer UI | Progress bar / percent, "Upload finished" state, no overlap |
-| Port rebind | Settings â€º Network 7420 â†’ 7430 â†’ 7420, listener confirmed via `netstat`, audited |
+| Port rebind | Settings Ã¢â‚¬Âº Network 7420 Ã¢â€ â€™ 7430 Ã¢â€ â€™ 7420, listener confirmed via `netstat`, audited |
 | Page rendering | All five pages and all five Settings tabs captured and reviewed |
 | Published single-file build | Launch, render, control session, consent, Stop, password rotation |
 | Graceful host stop | Viewer shows "Session ended: The remote device ended the session." |
 
-### 6. Finalisation â€” complete
+### 6. Finalisation Ã¢â‚¬â€ complete
 - Done: README, analysis, architecture, feature checklist, this log.
 - Done: screenshots reviewed against reference; layout, spacing, and accents aligned.
 - Done: warning-free Release build (0 warnings, 0 errors).
-- Done: published self-contained single-file executable `dist\DeskPartner.exe` (71.7 MB, win-x64). Launched, rendered correctly, and passed a full connect â†’ consent Allow â†’ live session â†’ Stop cycle including temporary password rotation.
+- Done: published self-contained single-file executable `dist\DeskPartner.exe` (71.7 MB, win-x64). Launched, rendered correctly, and passed a full connect Ã¢â€ â€™ consent Allow Ã¢â€ â€™ live session Ã¢â€ â€™ Stop cycle including temporary password rotation.
 - Done: graceful session end. The host now sends a Disconnect frame with a reason before closing; the viewer shows "Session ended: The remote device ended the session." instead of a generic connection loss.
 
-## 1.1.0 â€” publisher lock and distribution
+## 1.1.0 Ã¢â‚¬â€ publisher lock and distribution
 
 Added on request: a release manifest the publisher controls, so any distributed
 copy can be retired when a new build ships.
@@ -72,7 +72,7 @@ copy can be retired when a new build ships.
 - On lock: full-window lock card, listener stopped, active sessions ended,
   **Download the latest version** / **Check again** / **Quit**.
 - Update banner on Remote Control for a non-mandatory newer version.
-- Settings â€º General â€º Updates: current version, Check now, automatic checks.
+- Settings Ã¢â‚¬Âº General Ã¢â‚¬Âº Updates: current version, Check now, automatic checks.
 - Version bumped to 1.1.0 (patch 1.1.1 corrects the Settings note that called the manifest "signed"); audit entries `version.check`, `version.locked`,
   `version.unlocked`, `version.offline`.
 - Inno Setup installer: per-user install, Start Menu and desktop shortcuts,
@@ -93,14 +93,14 @@ Verified with a local HTTP feed:
 
 Evidence: `docs/lock.png` (forced lock) and `docs/update-banner.png` (allowed update).
 
-## Distribution status â€” 2026-12-12
+## Distribution status Ã¢â‚¬â€ 2026-12-12
 
 - GitHub repository created and pushed: `MarkChristopherAlcantara/DeskPartner` (public).
 - Release `v1.1.1` published with `DeskPartner.exe`, `DeskPartner_Setup_v1.1.1_x64.exe`, `screenshot.png`, and `version.json`.
 - Release manifest live at `version.json`; `min` is `1.1.0`, so any 1.0.0 copy is retired on its next successful check.
 - **External blocker observed:** the GitHub account is hidden from anonymous users. `github.com/MarkChristopherAlcantara`, `api.github.com/users/MarkChristopherAlcantara`, raw files, codeload, gists, and release assets all return 404 without authentication while the owner's API token works. The app therefore logs `version.offline` and fails open until GitHub restores public visibility. See `docs/RELEASES.md` troubleshooting.
 
-## 1.2.0 â€” account migration â€” 2026-12-12
+## 1.2.0 Ã¢â‚¬â€ account migration Ã¢â‚¬â€ 2026-12-12
 
 The publishing account was hidden by GitHub after policy review. Distribution
 moved to a clean account, `vysesaint`.
@@ -135,7 +135,7 @@ moved to a clean account, `vysesaint`.
 - Relay trust: `DeviceRecord.Thumbprint` stores the certificate verified on the
   first successful session; later relay connections reuse it as the pin.
   `ConnectFlow` no longer overwrites a saved address with an empty host.
-- Settings â€º Network: relay toggle and worker URL, applied live (listener
+- Settings Ã¢â‚¬Âº Network: relay toggle and worker URL, applied live (listener
   restarts). Both new settings persist in `state.json`.
 - E2E evidence: host on `394381454` joined the local relay
   (`wrangler dev`, port 8787); the viewer connected over the relay, received
@@ -159,7 +159,7 @@ moved to a clean account, `vysesaint`.
 - Relay is now invisible infrastructure: `RelayEnabled` defaults to `true`,
   `RelayTransport.BaseUrl` falls back to the deployed worker
   `https://deskpartner-relay.deskpartner.workers.dev`, and the whole
-  "Across the internet" block was removed from Settings â€º Network.
+  "Across the internet" block was removed from Settings Ã¢â‚¬Âº Network.
 - `state.json` keys remain for override: `RelayUrl` points at another worker,
   `RelayEnabled=false` turns the relay off. There is no UI for either.
 - Device-ID trust is unchanged: consent, temporary/security password, indicator,
@@ -178,15 +178,15 @@ moved to a clean account, `vysesaint`.
 | File list returned items but names empty | `JsonSerializer.Deserialize` used default case-sensitive options on camelCase JSON | Added case-insensitive options in `ViewerClient` |
 | Viewer title bar covered the file panel header | Panel started at 0,0 under the 56 px top bar | File panel top margin 56, width 398 |
 | Transfer label overlapped percentage | Both text blocks shared one grid cell | Label right margin 54 px |
-| "Access denied" overlay later showed "Waiting for approvalâ€¦" | Slow-hint dispatcher timer fired after the failure | Timer stopped in `Fail()` |
+| "Access denied" overlay later showed "Waiting for approvalÃ¢â‚¬Â¦" | Slow-hint dispatcher timer fired after the failure | Timer stopped in `Fail()` |
 | File-mode session kept screenshot/fullscreen controls | Toolbar built for screen sharing only | Hidden in file-transfer mode |
 | File rows unreadable by UI automation | No accessible name on list items | Bound `AutomationProperties.Name` to file name |
-| Stale temporary password after automatic rotation | Old binary during a test run; UI refresh path itself is correct | Rebuilt and re-ran connect â†’ stop; card and state now match |
+| Stale temporary password after automatic rotation | Old binary during a test run; UI refresh path itself is correct | Rebuilt and re-ran connect Ã¢â€ â€™ stop; card and state now match |
 
 ## Test harness notes
 
 - Window discovery in this environment is unreliable through UI Automation root children for owned WPF windows. Tests enumerate top-level windows with `EnumWindows` and drive controls via UI Automation patterns.
-- Window titles use an em dash (`DeskPartner â€” 127.0.0.1:7420`), not a hyphen.
+- Window titles use an em dash (`DeskPartner Ã¢â‚¬â€ 127.0.0.1:7420`), not a hyphen.
 - Screen capture of obscured windows uses `PrintWindow(..., PW_RENDERFULLCONTENT)`, not `CopyFromScreen`.
 - The single-instance mutex means the self-test connects a running app to itself; screen recursion is expected.
 
@@ -228,3 +228,18 @@ high frame rate.
 - Defaults and presets raised: default 60 fps / 1600 px / q70; Smooth 30 / 1280
   / q55, Balanced 45 / 1600 / q70, High 60 / 1920 / q80.
 - Stats pill shows idle when the screen is static instead of   fps.
+## 1.3.3 - viewer preset fix
+
+- Found during the 1.3.2 verification pass: the session window's quality combo
+  still pushed the old preset table to the host (Smooth 15 fps, Balanced 24,
+  High 30). The host honoured it, so every session was capped near 20 fps
+  regardless of capture speed, and the pill showed that capped number.
+- Fixed the viewer presets to 30 / 45 / 60 fps and the matching widths and JPEG
+  qualities. The host's own presets already used those values.
+- Verified with a headless client: 41 fps direct and 42 fps through the relay
+  while a window was dragged across the screen. With the real session window
+  mirroring itself (1600x900, continuous full-frame churn) the pill read 30 fps;
+  idle desktops read near the capture ceiling.
+- Added opt-in viewer counters (`DESKPARTNER_DIAG=1`): received, applied,
+  queue depth, decode and apply milliseconds, and frame age, written to the same
+  diagnostic log as the host.
