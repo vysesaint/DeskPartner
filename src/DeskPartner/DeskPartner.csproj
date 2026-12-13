@@ -10,7 +10,7 @@
     <RootNamespace>DeskPartner</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\DeskPartner.ico</ApplicationIcon>
-    <Version>1.3.3</Version>
+    <Version>1.3.4</Version>
     <Product>DeskPartner</Product>
     <Company>Independent build</Company>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>

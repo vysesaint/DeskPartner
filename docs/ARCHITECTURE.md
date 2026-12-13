@@ -94,9 +94,17 @@ and protocol run unchanged and the relay only ever carries TLS ciphertext.
 
 ## Screen streaming
 
-- Capture runs on a dedicated task per session. The monitor is copied into a
-  persistent 24-bit DIB (`StretchBlt` when the requested width is smaller than
-  the display, `BitBlt` otherwise) and the cursor is drawn into the same surface.
+- Capture runs on a dedicated task per session. Desktop Duplication (DXGI) is
+  tried first: the desktop is copied GPU-side into a staging texture and mapped
+  once per frame, which removes the 20-30 ms GDI screen readback. The mapped
+  frame is diffed at native resolution and only the changed rectangle is scaled
+  and encoded. When duplication is unavailable (RDP session, rotated output,
+  driver refusal, another duplicator) the pipeline opens the GDI path instead:
+  the monitor is copied into a persistent 24-bit DIB (`StretchBlt` when the
+  requested width is smaller than the display, `BitBlt` otherwise) and the
+  cursor is drawn into the same surface. A failed DXGI open is retried every
+  minute; a backend change forces a full frame because the diff baselines are
+  separate.
 - The frame is diffed against the previous surface 8 bytes at a time. The
   changed bounding box becomes the patch; a patch covering more than 45% of the
   frame is promoted to a full frame.
@@ -113,7 +121,7 @@ and protocol run unchanged and the relay only ever carries TLS ciphertext.
 
 ## Threading and lifecycle
 
-- `HostService` accepts on a background task; each connection runs an async handshake, then a capture loop (default 60 fps target, configurable 5Ã¢â‚¬â€œ60) plus a read loop for inbound messages. Capture is paced against a due time, so a slow frame does not add a whole extra interval of sleep.
+- `HostService` accepts on a background task; each connection runs an async handshake, then a capture loop (default 60 fps target, configurable 5-60) plus a read loop for inbound messages. Capture is paced against a due time, so a slow frame does not add a whole extra interval of sleep.
 - `ViewerClient` owns one socket, a send lock, a read loop, and a 3 s ping / timeout watchdog. Frames and patches are decoded on one ordered background worker and applied to a single `WriteableBitmap`; the UI thread only writes pixels, so nothing is dropped or reordered.
 - File puts are handled by a dedicated task reading chunks until `FileEnd` or size met.
 - Teardown order on stop: cancel token, stop capture, close socket, dispose certificate stream, clear sessions, write audit entry.

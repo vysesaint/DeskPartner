@@ -1,4 +1,4 @@
-# DeskPartner â€” Feature Checklist
+# DeskPartner Ã¢â‚¬â€ Feature Checklist
 
 Legend: **Done** = implemented and exercised; **Limited** = implemented with a stated boundary; **Out** = deliberately not built, labelled in the UI.
 
@@ -8,10 +8,10 @@ Legend: **Done** = implemented and exercised; **Limited** = implemented with a s
 |---|---|---|
 | 9-digit device ID | Done | Shown on Remote Control card and Device List, copy button |
 | 8-character temporary password | Done | Generated at first run, displayed with show/hide, copy and regenerate |
-| Password rotation after session | Done | `RotateTempAfterSession`; verified in `state.json` and UI after connect â†’ stop |
+| Password rotation after session | Done | `RotateTempAfterSession`; verified in `state.json` and UI after connect Ã¢â€ â€™ stop |
 | Manual regenerate | Done | Pencil button rotates immediately and refreshes UI |
-| Security password (PBKDF2-SHA256, 120k) | Done | Settings â€º Security â€º Set password; auth modes temp / security / either |
-| Optional Windows account verification | Done | Settings â€º Security checkbox; `LogonUser` path |
+| Security password (PBKDF2-SHA256, 120k) | Done | Settings Ã¢â‚¬Âº Security Ã¢â‚¬Âº Set password; auth modes temp / security / either |
+| Optional Windows account verification | Done | Settings Ã¢â‚¬Âº Security checkbox; `LogonUser` path |
 | Saved device passwords | Done | DPAPI-encrypted blob in `state.json`; opt-in per save dialog |
 | Single instance | Done | `Local\DeskPartner.SingleInstance` mutex |
 | Start with Windows | Done | Per-user `Run` registry key, reflected in Settings |
@@ -44,21 +44,21 @@ Legend: **Done** = implemented and exercised; **Limited** = implemented with a s
 | Session notice with Stop | Done | Main window lists the active session with a Stop button; the floating banner was removed in 1.3.2 |
 | Stop from viewer | Done | Disconnect button; audit `session.stop`/`session.close` |
 | Audit log | Done | JSON lines: app, host, consent, auth, session, password rotation |
-| Open audit log from UI | Done | Settings â€º Security â€º Open audit log |
+| Open audit log from UI | Done | Settings Ã¢â‚¬Âº Security Ã¢â‚¬Âº Open audit log |
 
 ## Screen sharing
 
 | Feature | Status | Evidence / boundary |
 |---|---|---|
-| Live remote screen | Done | JPEG frames over TLS, cursor composited |
+| Live remote screen | Done | JPEG frames over TLS, cursor composited; capture prefers DXGI Desktop Duplication with a GDI fallback |
 | Changed-rectangle streaming | Done | 8-byte diff against the previous surface; only the changed box is JPEG-encoded and sent as a `Patch`; 45% threshold promotes to a full frame |
 | Monitor selection | Done | Host enumerates monitors; viewer Display menu switches |
 | Quality presets | Done | Smooth 1280/15/55, Balanced 1600/24/62, High 1920/30/72 |
-| Custom fps / width / JPEG | Done | Settings â€º Display sliders and combo |
+| Custom fps / width / JPEG | Done | Settings Ã¢â‚¬Âº Display sliders and combo |
 | Full-screen viewer | Done | F11 or title-bar double-click, Esc exits |
 | Frame rate / size / bitrate readout | Done | Status bar in session window; shows `idle` when nothing changes |
 | Screenshot of remote screen | Done | Toolbar button saves the last frame |
-| Protected-content capture | Limited | GDI cannot capture some protected surfaces; stated in Screen Mgt |
+| Protected-content capture | Limited | Duplication masks protected surfaces and GDI cannot capture some of them; stated in Screen Mgt |
 | Virtual display extension | Out | Labelled "NOT IN THIS BUILD"; no kernel driver |
 
 ## Input and clipboard
@@ -95,8 +95,8 @@ Legend: **Done** = implemented and exercised; **Limited** = implemented with a s
 | Update banner | Done | Remote Control page shows `latest` + download link when newer |
 | Publisher lock | Done | `min`, `locked`, `lockBelow`; lock screen stops the listener |
 | Lock screen actions | Done | Download latest, Check again, Quit |
-| Manual check | Done | Settings â€º General â€º Updates â€º Check now |
-| Automatic check toggle | Done | Settings â€º General, default on |
+| Manual check | Done | Settings Ã¢â‚¬Âº General Ã¢â‚¬Âº Updates Ã¢â‚¬Âº Check now |
+| Automatic check toggle | Done | Settings Ã¢â‚¬Âº General, default on |
 | Silent self-update | Out | Deliberately not built; installing stays a user action |
 | Installer | Done | Inno Setup per-user install, shortcuts, uninstall entry, optional startup task |
 | Sign-in startup task | Done | Installer creates `HKCU\...\Run\DeskPartner`; Settings can toggle it |

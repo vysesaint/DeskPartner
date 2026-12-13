@@ -379,6 +379,7 @@ internal sealed class HostSession
     private readonly bool _allowControl;
     private readonly CancellationTokenSource _cts;
     private readonly SemaphoreSlim _sendLock = new(1, 1);
+    private readonly CapturePipeline _capture = new();
 
     private int _monitor = 0;
     private int _maxWidth;
@@ -486,6 +487,7 @@ internal sealed class HostSession
         {
             _cts.Cancel();
             try { await Task.WhenAll(capture, clipboard); } catch { }
+            _capture.Dispose();
             try
             {
                 using var timeout = new CancellationTokenSource(500);
@@ -617,7 +619,7 @@ internal sealed class HostSession
                         try
                         {
                             var captureWatch = Stopwatch.StartNew();
-                            var frame = ScreenCapture.Capture(_monitor, _effectiveWidth, _effectiveQuality, true,
+                            var frame = _capture.Capture(_monitor, _effectiveWidth, _effectiveQuality, true,
                                 forceFull: !_patchOk || _forceKey);
                             captureWatch.Stop();
                             _lastCapMs = captureWatch.ElapsedMilliseconds;
@@ -652,7 +654,7 @@ internal sealed class HostSession
                                 _lastSent = DateTime.UtcNow;
                                 _bytesSent += frame.Jpeg.Length;
                                 _frameCount++;
-                                Diag.Tick("frame", $"cap={captureWatch.ElapsedMilliseconds} send={sendWatch.ElapsedMilliseconds} w={frame.W}x{frame.H} patch={frame.Pw}x{frame.Ph} full={frame.Full} q={_effectiveQuality} kb={frame.Jpeg.Length / 1024} fps={_fps}");
+                                Diag.Tick("frame", $"cap={captureWatch.ElapsedMilliseconds} send={sendWatch.ElapsedMilliseconds} w={frame.W}x{frame.H} patch={frame.Pw}x{frame.Ph} full={frame.Full} q={_effectiveQuality} kb={frame.Jpeg.Length / 1024} fps={_fps} src={_capture.Backend}");
                             }
                         }
                         finally { _sendLock.Release(); }
