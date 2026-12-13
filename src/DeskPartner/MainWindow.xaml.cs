@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -42,6 +43,27 @@ public partial class MainWindow : Window
             }
         };
         Closing += (_, _) => { if (SessionWindows.Count > 0) { /* sessions close with app */ } };
+    }
+
+    /// <summary>
+    /// The X button hides the window; the host keeps listening and the tray
+    /// icon stays. Exit lives in the tray menu, which sets App.IsExiting first.
+    /// </summary>
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!App.IsExiting)
+        {
+            e.Cancel = true;
+            HideToTray();
+        }
+        base.OnClosing(e);
+    }
+
+    public void HideToTray()
+    {
+        Hide();
+        ShowInTaskbar = false;
+        App.Tray?.NotifyHidden();
     }
 
     private void ShowLock(VersionManifest m, string reason)
@@ -103,7 +125,7 @@ public partial class MainWindow : Window
         finally { btn.IsEnabled = true; }
     }
 
-    private void LockQuit_Click(object sender, RoutedEventArgs e) => Close();
+    private void LockQuit_Click(object sender, RoutedEventArgs e) => App.ExitApplication();
 
     private void UpdateProfile()
     {
@@ -180,7 +202,7 @@ public partial class MainWindow : Window
     private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Max_Click(object sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    private void Close_Click(object sender, RoutedEventArgs e) => HideToTray();
 
     private void Help_Click(object sender, RoutedEventArgs e)
     {

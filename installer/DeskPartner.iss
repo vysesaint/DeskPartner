@@ -1,5 +1,5 @@
 #define MyAppName "DeskPartner"
-#define MyAppVersion "1.3.4"
+#define MyAppVersion "1.3.5"
 #define MyAppPublisher "Independent build"
 #define MyAppExeName "DeskPartner.exe"
 #define MyAppId "{{57A8F8DE-4F87-46D5-93D4-1A28C5C43FE2}"
@@ -26,7 +26,6 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-AppMutex=Local\DeskPartner.SingleInstance
 CloseApplications=force
 RestartApplications=no
 
@@ -53,3 +52,17 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; \
     Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "taskkill.exe"; Parameters: "/IM {#MyAppExeName} /F"; Flags: runhidden; RunOnceId: "KillHost"
+
+[Code]
+// The app hides on close and keeps running, so Restart Manager cannot shut it
+// down for an upgrade. Stop it explicitly before the exe is replaced.
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+begin
+  if CurStep = ssInstall then
+    Exec('taskkill.exe', '/IM {#MyAppExeName} /F', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
