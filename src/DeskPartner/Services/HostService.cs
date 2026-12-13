@@ -131,6 +131,7 @@ public sealed class HostService : IDisposable
             {
                 var ws = new ClientWebSocket();
                 ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(20);
+                ws.Options.Proxy = new System.Net.WebProxy(); // relay goes direct
                 await ws.ConnectAsync(RelayTransport.HostUri(id), ct);
                 AuditLog.Write("relay.host", "joined relay room " + id);
                 Status?.Invoke(this, "Relay ready · " + AppState.FormatId(id));
@@ -619,8 +620,13 @@ internal sealed class HostSession
                         try
                         {
                             var captureWatch = Stopwatch.StartNew();
+                            // A quiet desktop still gets a full frame every few
+                            // seconds: it proves the session is alive and heals
+                            // a viewer that missed or dropped a patch.
+                            bool heartbeat = _lastSent == DateTime.MinValue ||
+                                             (DateTime.UtcNow - _lastSent).TotalSeconds >= 3;
                             var frame = _capture.Capture(_monitor, _effectiveWidth, _effectiveQuality, true,
-                                forceFull: !_patchOk || _forceKey);
+                                forceFull: !_patchOk || _forceKey || heartbeat);
                             captureWatch.Stop();
                             _lastCapMs = captureWatch.ElapsedMilliseconds;
                             if (frame.Changed && frame.Jpeg != null)

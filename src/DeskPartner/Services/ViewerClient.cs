@@ -82,6 +82,11 @@ public sealed class ViewerClient : IDisposable
         {
             var ws = new ClientWebSocket();
             ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(20);
+            // Never route relay traffic through the system HTTP proxy. A local
+            // proxy answers the WebSocket upgrade with 502 ("proxy tunnel
+            // request failed"), so sessions that work direct die after the
+            // relay reconnect. An empty WebProxy means "no proxy".
+            ws.Options.Proxy = new System.Net.WebProxy();
             await ws.ConnectAsync(RelayTransport.ViewUri(relayId!), ct);
             _ws = ws;
             _ssl = new SslStream(new WebSocketStream(ws), false, (sender, cert, chain, errors) =>

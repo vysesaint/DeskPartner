@@ -31,6 +31,7 @@ public static class RelayTransport
     {
         var ws = new ClientWebSocket();
         ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(20);
+        ws.Options.Proxy = new System.Net.WebProxy(); // relay goes direct
         ws.ConnectAsync(ViewUri(deviceId), ct).GetAwaiter().GetResult();
         return new WebSocketStream(ws);
     }
