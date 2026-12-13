@@ -53,6 +53,8 @@ public sealed class ViewerClient : IDisposable
     public bool IsConnected => _ssl != null;
 
     public event Action<byte[], int, int, int>? FrameReceived;
+    /// <summary>Patch: JPEG bytes, frame width/height, then patch x/y.</summary>
+    public event Action<byte[], int, int, int, int>? PatchReceived;
     public event Action<List<MonitorInfo>>? MonitorsReceived;
     public event Action<string>? ClipboardReceived;
     public event Action<string, List<FileEntry>>? FileListReceived;
@@ -138,6 +140,10 @@ public sealed class ViewerClient : IDisposable
 
         _readTask = Task.Run(() => ReadLoopAsync(_cts.Token));
         _pingTask = Task.Run(() => PingLoopAsync(_cts.Token));
+
+        // Announce patch support. Hosts that predate this ignore the message
+        // and keep sending whole frames.
+        try { await Frames.SendAsync(_ssl, MsgType.Media, new byte[] { 1 }, ct); } catch { }
     }
 
     private async Task PingLoopAsync(CancellationToken ct)
@@ -180,6 +186,18 @@ public sealed class ViewerClient : IDisposable
                             var jpeg = new byte[p.Payload.Length - 12];
                             Buffer.BlockCopy(p.Payload, 12, jpeg, 0, jpeg.Length);
                             FrameReceived?.Invoke(jpeg, w, h, mon);
+                        }
+                        break;
+                    case MsgType.Patch:
+                        if (p.Payload.Length > 20)
+                        {
+                            int fw = BitConverter.ToInt32(p.Payload, 0);
+                            int fh = BitConverter.ToInt32(p.Payload, 4);
+                            int px = BitConverter.ToInt32(p.Payload, 8);
+                            int py = BitConverter.ToInt32(p.Payload, 12);
+                            var jpeg = new byte[p.Payload.Length - 20];
+                            Buffer.BlockCopy(p.Payload, 20, jpeg, 0, jpeg.Length);
+                            PatchReceived?.Invoke(jpeg, fw, fh, px, py);
                         }
                         break;
                     case MsgType.Monitors:

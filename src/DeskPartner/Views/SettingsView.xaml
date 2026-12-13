@@ -192,7 +192,7 @@
                     <Button Style="{StaticResource GhostButton}" Content="Open audit log" Height="36" Width="140"
                             HorizontalAlignment="Left" Margin="2,10,0,0" Click="OpenAudit_Click" />
                     <TextBlock x:Name="AuditPathText" Style="{StaticResource MutedText}" Margin="2,8,0,0" />
-                    <TextBlock Text="Every connection attempt, approval, rejection and session is written here. Nothing runs hidden: a banner is always visible while someone is connected."
+                    <TextBlock Text="Every connection attempt, approval, rejection and session is written here. While someone is connected, the main window shows the active session with a Stop button."
                                Style="{StaticResource MutedText}" Margin="2,10,0,0" TextWrapping="Wrap" MaxWidth="540" HorizontalAlignment="Left" />
                 </StackPanel>
 

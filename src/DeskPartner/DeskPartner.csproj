@@ -10,11 +10,11 @@
     <RootNamespace>DeskPartner</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\DeskPartner.ico</ApplicationIcon>
-    <Version>1.3.1</Version>
+    <Version>1.3.2</Version>
     <Product>DeskPartner</Product>
     <Company>Independent build</Company>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- WinForms SDK analyzer complains about WPF dpiAware manifest entries; WPF reads them. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>

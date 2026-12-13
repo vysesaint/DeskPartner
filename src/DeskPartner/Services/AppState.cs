@@ -32,9 +32,9 @@ public sealed class Settings
     public string RelayUrl { get; set; } = "";
 
     public string QualityPreset { get; set; } = "balanced"; // smooth | balanced | high
-    public int MaxFps { get; set; } = 24;
+    public int MaxFps { get; set; } = 60;
     public int MaxWidth { get; set; } = 1600;
-    public int JpegQuality { get; set; } = 62;
+    public int JpegQuality { get; set; } = 70;
     public bool ClipboardSync { get; set; } = true;
     public bool MouseRelative { get; set; } = false;
     public bool StartWithWindows { get; set; } = false;

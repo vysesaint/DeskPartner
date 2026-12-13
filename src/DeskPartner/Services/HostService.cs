@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Security;
@@ -383,7 +384,16 @@ internal sealed class HostSession
     private int _maxWidth;
     private int _fps;
     private int _jpegQuality;
+    private int _effectiveQuality;
+    private int _effectiveWidth;
+    private bool _patchOk;
+    private bool _forceKey = true;
+    private double _sendEmaMs = 16;
+    private int _slowFrames;
+    private int _fastFrames;
+    private long _lastCapMs;
     private DateTime _lastSent = DateTime.MinValue;
+    private DateTime _nextDue = DateTime.MinValue;
     private string _lastClipboard = "";
     private bool _applyingRemoteClipboard;
     private long _bytesSent;
@@ -404,6 +414,8 @@ internal sealed class HostSession
         _maxWidth = s.MaxWidth;
         _fps = s.MaxFps;
         _jpegQuality = s.JpegQuality;
+        _effectiveQuality = _jpegQuality;
+        _effectiveWidth = _maxWidth;
     }
 
     public void RequestClose()
@@ -444,9 +456,16 @@ internal sealed class HostSession
                             _maxWidth = Math.Clamp(r.ReadInt32(), 320, 7680);
                             _fps = Math.Clamp(r.ReadInt32(), 1, 60);
                             _jpegQuality = Math.Clamp(r.ReadInt32(), 20, 95);
+                            _effectiveWidth = _maxWidth;
+                            _effectiveQuality = _jpegQuality;
+                            _forceKey = true;
                         }
                         break;
-                    case MsgType.RequestKey: _lastSent = DateTime.MinValue; break;
+                    case MsgType.RequestKey: _forceKey = true; break;
+                    case MsgType.Media:
+                        _patchOk = p.Payload.Length > 0 && p.Payload[0] == 1;
+                        _forceKey = true;
+                        break;
                     case MsgType.Clipboard: ApplyClipboard(Frames.ReadText(p.Payload)); break;
                     case MsgType.FileListReq: _ = HandleFileListAsync(p.Payload, ct); break;
                     case MsgType.FileGetReq: _ = HandleFileGetAsync(p.Payload, ct); break;
@@ -528,6 +547,58 @@ internal sealed class HostSession
         }), ct);
     }
 
+    // A slow uplink shows up as slow SslStream writes, not as a failed send.
+    // Trade JPEG quality first, then scale, for frame rate; restore gradually
+    // once the pipe catches up.
+    private void AdaptQuality(double sendMs, double intervalMs)
+    {
+        _sendEmaMs = _sendEmaMs * 0.8 + sendMs * 0.2;
+
+        if (_sendEmaMs > intervalMs * 0.85)
+        {
+            _fastFrames = 0;
+            if (++_slowFrames >= 4)
+            {
+                if (_effectiveQuality > 35)
+                {
+                    _effectiveQuality = Math.Max(35, _effectiveQuality - 8);
+                    _slowFrames = 0;
+                }
+                else if (_effectiveWidth > 640)
+                {
+                    _effectiveWidth = Math.Max(640, _effectiveWidth - Math.Max(80, _effectiveWidth / 8));
+                    // Geometry changed: the viewer needs a fresh full frame
+                    // before patches at the new size make sense.
+                    _forceKey = true;
+                    _slowFrames = 0;
+                }
+            }
+        }
+        else if (_sendEmaMs < intervalMs * 0.45)
+        {
+            _slowFrames = 0;
+            if (++_fastFrames >= 90)
+            {
+                if (_effectiveWidth < _maxWidth)
+                {
+                    _effectiveWidth = Math.Min(_maxWidth, _effectiveWidth + Math.Max(80, _maxWidth / 8));
+                    _forceKey = true;
+                    _fastFrames = 0;
+                }
+                else if (_effectiveQuality < _jpegQuality)
+                {
+                    _effectiveQuality = Math.Min(_jpegQuality, _effectiveQuality + 4);
+                    _fastFrames = 0;
+                }
+            }
+        }
+        else
+        {
+            _slowFrames = 0;
+            _fastFrames = 0;
+        }
+    }
+
     private async Task CaptureLoopAsync(CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
@@ -537,32 +608,74 @@ internal sealed class HostSession
             {
                 int fps = Math.Max(1, _fps);
                 var interval = TimeSpan.FromMilliseconds(1000.0 / fps);
-                if (DateTime.UtcNow - _lastSent >= interval)
+                // Pace against a due time instead of sleeping after the work.
+                // A slow capture must not add a whole interval of sleep on top.
+                if (started >= _nextDue)
                 {
                     if (await _sendLock.WaitAsync(0, ct))
                     {
                         try
                         {
-                            var jpeg = ScreenCapture.CaptureJpeg(_monitor, _maxWidth, _jpegQuality, true, out int w, out int h);
-                            if (jpeg != null)
+                            var captureWatch = Stopwatch.StartNew();
+                            var frame = ScreenCapture.Capture(_monitor, _effectiveWidth, _effectiveQuality, true,
+                                forceFull: !_patchOk || _forceKey);
+                            captureWatch.Stop();
+                            _lastCapMs = captureWatch.ElapsedMilliseconds;
+                            if (frame.Changed && frame.Jpeg != null)
                             {
-                                var payload = new byte[12 + jpeg.Length];
-                                BitConverter.TryWriteBytes(payload.AsSpan(0, 4), w);
-                                BitConverter.TryWriteBytes(payload.AsSpan(4, 4), h);
-                                BitConverter.TryWriteBytes(payload.AsSpan(8, 4), _monitor);
-                                Buffer.BlockCopy(jpeg, 0, payload, 12, jpeg.Length);
-                                await Frames.SendAsync(_stream, MsgType.Frame, payload, ct);
+                                byte[] payload;
+                                if (frame.Full)
+                                {
+                                    payload = new byte[12 + frame.Jpeg.Length];
+                                    BitConverter.TryWriteBytes(payload.AsSpan(0, 4), frame.W);
+                                    BitConverter.TryWriteBytes(payload.AsSpan(4, 4), frame.H);
+                                    BitConverter.TryWriteBytes(payload.AsSpan(8, 4), _monitor);
+                                    Buffer.BlockCopy(frame.Jpeg, 0, payload, 12, frame.Jpeg.Length);
+                                }
+                                else
+                                {
+                                    // Patch header: frame w/h, x, y, patch w. The
+                                    // patch height comes from the JPEG.
+                                    payload = new byte[20 + frame.Jpeg.Length];
+                                    BitConverter.TryWriteBytes(payload.AsSpan(0, 4), frame.W);
+                                    BitConverter.TryWriteBytes(payload.AsSpan(4, 4), frame.H);
+                                    BitConverter.TryWriteBytes(payload.AsSpan(8, 4), frame.X);
+                                    BitConverter.TryWriteBytes(payload.AsSpan(12, 4), frame.Y);
+                                    BitConverter.TryWriteBytes(payload.AsSpan(16, 4), frame.Pw);
+                                    Buffer.BlockCopy(frame.Jpeg, 0, payload, 20, frame.Jpeg.Length);
+                                }
+                                var sendWatch = Stopwatch.StartNew();
+                                await Frames.SendAsync(_stream, frame.Full ? MsgType.Frame : MsgType.Patch, payload, ct);
+                                sendWatch.Stop();
+                                AdaptQuality(sendWatch.Elapsed.TotalMilliseconds, interval.TotalMilliseconds);
+                                _forceKey = false;
                                 _lastSent = DateTime.UtcNow;
-                                _bytesSent += jpeg.Length;
+                                _bytesSent += frame.Jpeg.Length;
                                 _frameCount++;
+                                Diag.Tick("frame", $"cap={captureWatch.ElapsedMilliseconds} send={sendWatch.ElapsedMilliseconds} w={frame.W}x{frame.H} patch={frame.Pw}x{frame.Ph} full={frame.Full} q={_effectiveQuality} kb={frame.Jpeg.Length / 1024} fps={_fps}");
                             }
                         }
                         finally { _sendLock.Release(); }
                     }
+                    // Schedule the next frame. When work already overran the
+                    // interval, run straight on instead of sleeping a whole
+                    // extra frame; only sleep when there is slack.
+                    var after = DateTime.UtcNow;
+                    if ((after - _nextDue).TotalMilliseconds < interval.TotalMilliseconds)
+                        _nextDue += interval;
+                    else
+                        _nextDue = after;
+                    if (_nextDue < after) _nextDue = after;
                 }
-                var elapsed = DateTime.UtcNow - started;
-                var wait = interval - elapsed;
-                if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
+
+                var wait = _nextDue - DateTime.UtcNow;
+                if (wait > TimeSpan.Zero)
+                {
+                    var delayWatch = Stopwatch.StartNew();
+                    await Task.Delay(wait, ct);
+                    Diag.Count("sleep", $"asked={wait.TotalMilliseconds:F1} real={delayWatch.Elapsed.TotalMilliseconds:F1}");
+                }
+                Diag.Count("loop", $"total={(DateTime.UtcNow - started).TotalMilliseconds:F1} cap={_lastCapMs}");
             }
             catch (OperationCanceledException) { break; }
             catch { await Task.Delay(50, ct); }

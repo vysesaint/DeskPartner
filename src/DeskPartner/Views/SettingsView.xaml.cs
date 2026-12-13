@@ -185,9 +185,9 @@ public partial class SettingsView : UserControl
     {
         if (_loading) return;
         var s = AppState.I.S;
-        if (QualitySmooth.IsChecked == true) { s.QualityPreset = "smooth"; s.MaxFps = 15; s.MaxWidth = 1280; s.JpegQuality = 55; }
-        else if (QualityHigh.IsChecked == true) { s.QualityPreset = "high"; s.MaxFps = 30; s.MaxWidth = 1920; s.JpegQuality = 72; }
-        else { s.QualityPreset = "balanced"; s.MaxFps = 24; s.MaxWidth = 1600; s.JpegQuality = 62; }
+        if (QualitySmooth.IsChecked == true) { s.QualityPreset = "smooth"; s.MaxFps = 30; s.MaxWidth = 1280; s.JpegQuality = 55; }
+        else if (QualityHigh.IsChecked == true) { s.QualityPreset = "high"; s.MaxFps = 60; s.MaxWidth = 1920; s.JpegQuality = 80; }
+        else { s.QualityPreset = "balanced"; s.MaxFps = 45; s.MaxWidth = 1600; s.JpegQuality = 70; }
         _loading = true;
         FpsSlider.Value = s.MaxFps;
         QualitySlider.Value = s.JpegQuality;

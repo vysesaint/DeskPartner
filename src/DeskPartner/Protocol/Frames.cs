@@ -16,6 +16,8 @@ public static class MsgType
     public const byte SelectMonitor = 0x12;
     public const byte Quality = 0x13;
     public const byte RequestKey = 0x14;
+    public const byte Patch = 0x15;
+    public const byte Media = 0x16;
     public const byte Mouse = 0x20;
     public const byte Key = 0x21;
     public const byte Wheel = 0x22;

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
@@ -9,6 +10,9 @@ namespace DeskPartner;
 
 public partial class App : Application
 {
+    [DllImport("winmm.dll")] private static extern uint timeBeginPeriod(uint period);
+    [DllImport("winmm.dll")] private static extern uint timeEndPeriod(uint period);
+
     private static Mutex? _mutex;
     public static HostService Host { get; private set; } = null!;
 
@@ -40,39 +44,17 @@ public partial class App : Application
 
         Host = new HostService();
         Host.ApprovalRequested = ShowConsentAsync;
-        Host.SessionsChanged += (_, _) => Dispatcher.InvokeAsync(UpdateIndicator);
         Host.Start();
+
+        // Task.Delay granularity is 15.6 ms without this; streaming pacing
+        // needs millisecond accuracy to hold 30-60 fps.
+        timeBeginPeriod(1);
 
         AuditLog.Write("app.start", "DeskPartner " + AppInfo.VersionText + " on " + Environment.MachineName);
     }
 
-    private static IndicatorWindow? _indicator;
-
-    private static void UpdateIndicator()
-    {
-        try
-        {
-            if (Host.Sessions.Count > 0)
-            {
-                if (_indicator == null || !_indicator.IsLoaded)
-                {
-                    _indicator = new IndicatorWindow();
-                    _indicator.Closed += (_, _) => _indicator = null;
-                    _indicator.Show();
-                }
-                else
-                {
-                    _indicator.Refresh();
-                }
-            }
-            else if (_indicator != null)
-            {
-                _indicator.Close();
-                _indicator = null;
-            }
-        }
-        catch { }
-    }
+    // The floating connection banner is off. The host still shows the active
+    // session and its Stop control in the main window.
 
     private static Task<bool> ShowConsentAsync(PendingConnection pending)
     {

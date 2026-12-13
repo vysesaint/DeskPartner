@@ -26,7 +26,6 @@ public partial class SessionWindow : Window
     private bool _connected;
     private bool _fullscreen;
     private bool _wasMaximized;
-    private bool _rendering;
     private int _frameW;
     private int _frameH;
     private long _frames;
@@ -39,6 +38,7 @@ public partial class SessionWindow : Window
     private int _lastNx = -1, _lastNy = -1;
     private readonly HashSet<int> _pressedKeys = new();
     private readonly DispatcherTimer _clipTimer;
+    private readonly DispatcherTimer _statsTimer;
     private string _lastClip = "";
     private bool _applyingRemoteClip;
     private string _remotePath = "";
@@ -82,6 +82,7 @@ public partial class SessionWindow : Window
         }
 
         _client.FrameReceived += OnFrame;
+        _client.PatchReceived += OnPatch;
         _client.MonitorsReceived += OnMonitors;
         _client.ClipboardReceived += OnRemoteClipboard;
         _client.FileListReceived += OnFileList;
@@ -92,11 +93,18 @@ public partial class SessionWindow : Window
         _clipTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _clipTimer.Tick += (_, _) => SyncLocalClipboard();
 
+        // Keep the stats pill live even when the screen is static and no
+        // patches are flowing.
+        _statsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _statsTimer.Tick += (_, _) => UpdateStatus();
+        _statsTimer.Start();
+
         Loaded += async (_, _) => await ConnectAsync();
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewKeyUp += OnPreviewKeyUp;
         Deactivated += (_, _) => ReleaseKeys();
-        Closing += (_, _) => { _clipTimer.Stop(); ReleaseKeys(); try { _client.Dispose(); } catch { } };
+        Closing += (_, _) => { _clipTimer.Stop(); _statsTimer.Stop(); ReleaseKeys(); _closing = true; try { _client.Dispose(); } catch { } };
+        _renderTask = Task.Run(RenderLoopAsync);
     }
 
     private async Task ConnectAsync()
@@ -184,30 +192,116 @@ public partial class SessionWindow : Window
     {
         Interlocked.Increment(ref _frames);
         Interlocked.Add(ref _bytesSince, jpeg.Length);
-        if (_rendering) return;
-        _rendering = true;
-        Dispatcher.InvokeAsync(() =>
+        _jobs.Enqueue(new FrameJob(jpeg, 0, 0, true, w, h));
+        _jobSignal.Release();
+    }
+
+    private void OnPatch(byte[] jpeg, int fw, int fh, int x, int y)
+    {
+        Interlocked.Increment(ref _frames);
+        Interlocked.Add(ref _bytesSince, jpeg.Length);
+        _jobs.Enqueue(new FrameJob(jpeg, x, y, false, fw, fh));
+        _jobSignal.Release();
+    }
+
+    private readonly record struct FrameJob(byte[] Jpeg, int X, int Y, bool Full, int W, int H);
+
+    private readonly System.Collections.Concurrent.ConcurrentQueue<FrameJob> _jobs = new();
+    private readonly SemaphoreSlim _jobSignal = new(0);
+    private WriteableBitmap? _bitmap;
+    private volatile bool _closing;
+    private Task? _renderTask;
+
+    // One decoder, in arrival order: patches must be applied in sequence or
+    // the composited image shows stale rectangles.
+    private async Task RenderLoopAsync()
+    {
+        while (!_closing)
         {
+            try { await _jobSignal.WaitAsync(); } catch { return; }
+            while (_jobs.TryDequeue(out var job))
+            {
+                try
+                {
+                    if (!TryDecode(job.Jpeg, out var px, out int pw, out int ph)) continue;
+                    await Dispatcher.InvokeAsync(() => ApplyFrame(job, px, pw, ph));
+                }
+                catch { }
+            }
+        }
+    }
+
+    private static bool TryDecode(byte[] jpeg, out byte[] pixels, out int w, out int h)
+    {
+        pixels = Array.Empty<byte>();
+        w = h = 0;
+        try
+        {
+            using var ms = new MemoryStream(jpeg, false);
+            using var bmp = new System.Drawing.Bitmap(ms);
+            w = bmp.Width;
+            h = bmp.Height;
+            var data = bmp.LockBits(new System.Drawing.Rectangle(0, 0, w, h),
+                System.Drawing.Imaging.ImageLockMode.ReadOnly,
+                System.Drawing.Imaging.PixelFormat.Format24bppRgb);
             try
             {
-                var bmp = new BitmapImage();
-                bmp.BeginInit();
-                bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-                bmp.StreamSource = new MemoryStream(jpeg);
-                bmp.EndInit();
-                bmp.Freeze();
-                ScreenImage.Source = bmp;
-                _frameW = w;
-                _frameH = h;
+                int stride = w * 3;
+                pixels = new byte[stride * h];
+                if (data.Stride == stride)
+                {
+                    System.Runtime.InteropServices.Marshal.Copy(data.Scan0, pixels, 0, pixels.Length);
+                }
+                else
+                {
+                    for (int y = 0; y < h; y++)
+                        System.Runtime.InteropServices.Marshal.Copy(
+                            data.Scan0 + y * data.Stride, pixels, y * stride, stride);
+                }
             }
-            catch { }
-            finally
+            finally { bmp.UnlockBits(data); }
+            return true;
+        }
+        catch { return false; }
+    }
+
+    private void ApplyFrame(FrameJob job, byte[] pixels, int pw, int ph)
+    {
+        try
+        {
+            if (job.Full)
             {
-                _rendering = false;
+                EnsureBitmap(pw, ph);
+                if (_bitmap != null)
+                    _bitmap.WritePixels(new Int32Rect(0, 0, pw, ph), pixels, pw * 3, 0);
+                _frameW = pw;
+                _frameH = ph;
                 UpdateStatus();
+                return;
             }
-        });
+
+            if (_bitmap == null || _frameW != job.W || _frameH != job.H)
+            {
+                _client.RequestKeyFrame();
+                return;
+            }
+
+            int x = Math.Clamp(job.X, 0, _frameW - 1);
+            int y = Math.Clamp(job.Y, 0, _frameH - 1);
+            int cw = Math.Min(pw, _frameW - x);
+            int ch = Math.Min(ph, _frameH - y);
+            if (cw <= 0 || ch <= 0) return;
+            _bitmap.WritePixels(new Int32Rect(x, y, cw, ch), pixels, pw * 3, 0);
+            UpdateStatus();
+        }
+        catch { }
+    }
+
+    private void EnsureBitmap(int w, int h)
+    {
+        if (_bitmap != null && _frameW == w && _frameH == h) return;
+        _bitmap = new WriteableBitmap(w, h, 96, 96, PixelFormats.Bgr24, null);
+        ScreenImage.Source = _bitmap;
     }
 
     private void UpdateStatus()
@@ -223,7 +317,10 @@ public partial class SessionWindow : Window
             _trafficStamp = now;
         }
         if (_frameW > 0)
-            StatusText.Text = $"{_fps} fps · {_frameW}×{_frameH} · {_kbps} KB/s · TLS";
+        {
+            var rate = _fps > 0 ? $"{_fps} fps" : "idle";
+            StatusText.Text = $"{rate} · {_frameW}×{_frameH} · {_kbps} KB/s · TLS";
+        }
     }
 
     private void OnMonitors(List<MonitorInfo> monitors)

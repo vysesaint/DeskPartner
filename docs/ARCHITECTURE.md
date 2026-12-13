@@ -1,35 +1,34 @@
-# DeskPartner — Architecture
+# DeskPartner Ã¢â‚¬â€ Architecture
 
 ## Shape
 
 ```
 DeskPartner.exe (WPF, .NET 8)
-├─ App / MainWindow            single-instance shell, sidebar navigation, toasts
-├─ Views
-│   ├─ RemoteControlView      device ID, temporary password, connect panel
-│   ├─ DeviceListView         recent and saved devices, search
-│   ├─ SettingsView           General / Display / Keyboard & Mouse / Security / Network
-│   ├─ ScreenMgtView          monitor list, live capture preview
-│   ├─ AgentView              local connection diagnostics ("DeskPartner AI")
-│   ├─ SessionWindow          remote screen, toolbar, file panel, input forwarding
-│   ├─ ConsentWindow          Allow / Deny prompt (30 s auto-deny)
-│   ├─ IndicatorWindow        floating "session active" indicator with Stop
-│   ├─ PasswordDialog         password entry, optional remember
-│   └─ AboutWindow
-├─ Services
-│   ├─ HostService            TLS listener, authentication, consent, capture, sessions
-│   ├─ ViewerClient           TLS client, frame/clipboard/file/input transport
-│   ├─ DiscoveryService       UDP 7421 announce + listen, peer list
-│   ├─ ScreenCapture          monitor enumeration, GDI capture, JPEG encode, cursor
-│   ├─ InputInjector          SendInput mouse/keyboard
-│   ├─ CertificateService     self-signed certificate creation, load, pin matching
-│   ├─ PasswordHasher         PBKDF2-SHA256 security password
-│   ├─ SecretBox              DPAPI protection for saved passwords
-│   ├─ AppState               persisted settings and devices (state.json)
-│   ├─ VersionGate            release manifest, update banner, publisher lock
-│   └─ AuditLog               append-only JSON-lines audit trail
-└─ Protocol
-    └─ Frames                message ids, framing, buffer helpers
+Ã¢â€Å“Ã¢â€â‚¬ App / MainWindow            single-instance shell, sidebar navigation, toasts
+Ã¢â€Å“Ã¢â€â‚¬ Views
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ RemoteControlView      device ID, temporary password, connect panel
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ DeviceListView         recent and saved devices, search
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ SettingsView           General / Display / Keyboard & Mouse / Security / Network
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ ScreenMgtView          monitor list, live capture preview
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ AgentView              local connection diagnostics ("DeskPartner AI")
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ SessionWindow          remote screen, toolbar, file panel, input forwarding
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ ConsentWindow          Allow / Deny prompt (30 s auto-deny)
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ PasswordDialog         password entry, optional remember
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬ AboutWindow
+Ã¢â€Å“Ã¢â€â‚¬ Services
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ HostService            TLS listener, authentication, consent, capture, sessions
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ ViewerClient           TLS client, frame/clipboard/file/input transport
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ DiscoveryService       UDP 7421 announce + listen, peer list
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ ScreenCapture          monitor enumeration, GDI capture, JPEG encode, cursor
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ InputInjector          SendInput mouse/keyboard
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ CertificateService     self-signed certificate creation, load, pin matching
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ PasswordHasher         PBKDF2-SHA256 security password
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ SecretBox              DPAPI protection for saved passwords
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ AppState               persisted settings and devices (state.json)
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬ VersionGate            release manifest, update banner, publisher lock
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬ AuditLog               append-only JSON-lines audit trail
+Ã¢â€â€Ã¢â€â‚¬ Protocol
+    Ã¢â€â€Ã¢â€â‚¬ Frames                message ids, framing, buffer helpers
 ```
 
 ## Wire protocol
@@ -50,26 +49,26 @@ Message groups:
 
 | Range | Messages |
 |---|---|
-| `0x01–0x05` | Hello, HelloAck, Auth, AuthResult, SessionInfo |
-| `0x10–0x14` | Frame, Monitors, SelectMonitor, Quality, RequestKey |
-| `0x20–0x22` | Mouse, Key, Wheel |
+| `0x01Ã¢â‚¬â€œ0x05` | Hello, HelloAck, Auth, AuthResult, SessionInfo |
+| `0x10-0x16` | Frame, Monitors, SelectMonitor, Quality, RequestKey, Patch, Media |
+| `0x20Ã¢â‚¬â€œ0x22` | Mouse, Key, Wheel |
 | `0x30` | Clipboard (UTF-8 text) |
-| `0x40–0x48` | FileListReq/Res, FileGetReq/Res, FilePutReq/Res, FileChunk, FileEnd, FileErr |
-| `0x50–0x51` | Ping, Pong |
-| `0x60–0x61` | Disconnect, Control (session control) |
+| `0x40Ã¢â‚¬â€œ0x48` | FileListReq/Res, FileGetReq/Res, FilePutReq/Res, FileChunk, FileEnd, FileErr |
+| `0x50Ã¢â‚¬â€œ0x51` | Ping, Pong |
+| `0x60Ã¢â‚¬â€œ0x61` | Disconnect, Control (session control) |
 
-Screen frames carry a 12-byte header (width, height, monitor index) followed by a JPEG image. If a frame exceeds 8 MB it is skipped rather than truncated.
+Screen frames carry a 12-byte header (width, height, monitor index) followed by a JPEG image. A viewer that sends `Media(1)` also accepts `Patch` messages: a 20-byte header (frame width, height, patch x, patch y, patch width; the patch height comes from the JPEG) followed by the JPEG of the changed rectangle. The first frame of a session, every monitor change, and every geometry change are full frames; between them the host sends only changed regions. If a frame exceeds 8 MB it is skipped rather than truncated.
 
-Mouse events carry a kind byte plus normalized coordinates in 0–10000 space so the viewer does not need the host's pixel dimensions. Keys are virtual-key codes with a down flag; the host maps them with `SendInput`.
+Mouse events carry a kind byte plus normalized coordinates in 0Ã¢â‚¬â€œ10000 space so the viewer does not need the host's pixel dimensions. Keys are virtual-key codes with a down flag; the host maps them with `SendInput`.
 
-File download is a request/stream: `FileGetReq(id, path)` → `FileGetRes(id, ok, size, name)` → `FileChunk(id, bytes)`… → `FileEnd(id, ok, message)`. Upload mirrors it. Chunks are capped at 64 KiB.
+File download is a request/stream: `FileGetReq(id, path)` Ã¢â€ â€™ `FileGetRes(id, ok, size, name)` Ã¢â€ â€™ `FileChunk(id, bytes)`Ã¢â‚¬Â¦ Ã¢â€ â€™ `FileEnd(id, ok, message)`. Upload mirrors it. Chunks are capped at 64 KiB.
 
 ## Security model
 
 - **Transport.** TLS on every socket, no plaintext fallback. The server certificate is pinned by SHA-1 thumbprint for peers learned from discovery; manual connections show and store the thumbprint.
 - **Authentication.** Temporary password rotates after each successful session when enabled; security password is PBKDF2-SHA256, 120 000 iterations, 16-byte salt, 32-byte hash. Comparison uses `CryptographicOperations.FixedTimeEquals`.
 - **Consent.** No session starts without an explicit Allow on the controlled machine. A missing response denies automatically after 30 seconds. Deny and timeout are audited.
-- **Visibility.** A topmost indicator with a Stop button exists while any session is active. Stop terminates capture and closes the socket immediately.
+- **Visibility.** The main window shows the active session with its Stop control while any session is active. Stop terminates capture and closes the socket immediately.
 - **Audit.** JSON-lines at `%LOCALAPPDATA%\DeskPartner\audit.log`: app start/exit, host start/stop, consent allow/deny, auth ok/fail/rejected, session open/stop/close, password rotation. The Security page opens it directly.
 - **Saved passwords.** Optional, per device, encrypted with Windows DPAPI (`CurrentUser` scope) and stored base64 in `state.json`.
 - **No elevation.** The app runs as the current user; no service, no driver, no UAC prompt.
@@ -93,12 +92,31 @@ and protocol run unchanged and the relay only ever carries TLS ciphertext.
   that reinstalls generates a new certificate; the device record must be
   cleared to re-pair.
 
+## Screen streaming
+
+- Capture runs on a dedicated task per session. The monitor is copied into a
+  persistent 24-bit DIB (`StretchBlt` when the requested width is smaller than
+  the display, `BitBlt` otherwise) and the cursor is drawn into the same surface.
+- The frame is diffed against the previous surface 8 bytes at a time. The
+  changed bounding box becomes the patch; a patch covering more than 45% of the
+  frame is promoted to a full frame.
+- Encoding is JPEG at the configured quality, cropped to the patch with a
+  persistent bitmap, so idle desktops cost one compare and nothing else.
+- Pacing uses a due timestamp: work that overruns the interval runs straight on,
+  work that finishes early sleeps only the remainder. The frame-rate setting is
+  a ceiling, not a sleep floor.
+- Adaptation watches send time; when the link is slow it lowers JPEG quality
+  first, then width in steps, restoring both when the pipe catches up. Any
+  width change forces a full frame so patch coordinates stay valid.
+- The viewer composites patches into one `WriteableBitmap` on an ordered worker;
+  the UI thread applies `WritePixels` for the changed rectangle only.
+
 ## Threading and lifecycle
 
-- `HostService` accepts on a background task; each connection runs an async handshake, then a capture loop (default 24 fps, configurable 5–60) plus a read loop for inbound messages.
-- `ViewerClient` owns one socket, a send lock, a read loop, and a 3 s ping / timeout watchdog. Frames are decoded on the UI dispatcher; older frames are dropped while rendering is busy.
+- `HostService` accepts on a background task; each connection runs an async handshake, then a capture loop (default 60 fps target, configurable 5Ã¢â‚¬â€œ60) plus a read loop for inbound messages. Capture is paced against a due time, so a slow frame does not add a whole extra interval of sleep.
+- `ViewerClient` owns one socket, a send lock, a read loop, and a 3 s ping / timeout watchdog. Frames and patches are decoded on one ordered background worker and applied to a single `WriteableBitmap`; the UI thread only writes pixels, so nothing is dropped or reordered.
 - File puts are handled by a dedicated task reading chunks until `FileEnd` or size met.
-- Teardown order on stop: cancel token, stop capture, close socket, dispose certificate stream, clear sessions, close indicator, write audit entry.
+- Teardown order on stop: cancel token, stop capture, close socket, dispose certificate stream, clear sessions, write audit entry.
 - Single instance is enforced with a named mutex `Local\DeskPartner.SingleInstance`.
 
 ## Release control

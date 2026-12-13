@@ -1,6 +1,6 @@
 # DeskPartner
 
-DeskPartner is an independent, clean-room Windows remote-desktop application built in response to the DeskIn desktop client. It reproduces the working model — a stable device ID, a rotating temporary password, explicit on-device consent, an encrypted peer-to-peer session, screen sharing, input control, clipboard sync, and file transfer — without using any DeskIn code, binaries, assets, or cloud services.
+DeskPartner is an independent, clean-room Windows remote-desktop application built in response to the DeskIn desktop client. It reproduces the working model â€” a stable device ID, a rotating temporary password, explicit on-device consent, an encrypted peer-to-peer session, screen sharing, input control, clipboard sync, and file transfer â€” without using any DeskIn code, binaries, assets, or cloud services.
 
 The UI follows the general layout of the reference product: a 224 px sidebar, light surfaces, blue accent, device cards, and a Connect panel. Branding, icons, text, and the promo area are original.
 
@@ -13,8 +13,8 @@ The UI follows the general layout of the reference product: a 224 px sidebar, li
 | Identity | 9-digit device ID, 8-character temporary password, optional PBKDF2 security password (SHA-256, 120 000 iterations) |
 | Discovery | UDP broadcast on port 7421 with certificate-thumbprint pinning |
 | Relay | Optional Cloudflare Worker + Durable Object relays device-ID sessions across NAT; TLS still runs end to end, so the relay sees ciphertext only |
-| Sessions | Explicit consent dialog (30 s auto-deny), on-screen session indicator with Stop, audit log of every event |
-| Screen | GDI capture of the selected monitor, JPEG frames, cursor composited, up to 60 fps configurable |
+| Sessions | Explicit consent dialog (30 s auto-deny), active-session card with Stop in the main window, audit log of every event |
+| Screen | GDI capture of the selected monitor, cursor composited, changed-rectangle patches over JPEG, 60 fps target |
 | Input | `SendInput` mouse and keyboard forwarding, wheel, full-screen mode |
 | Clipboard | Text-only, both directions, toggleable per session |
 | Files | Remote browse, download, upload, progress and completion state |
@@ -62,7 +62,7 @@ The app refuses to run twice (single-instance mutex). State and audit live in `%
 `relay/` contains a Cloudflare Worker with one Durable Object per device ID. It
 moves opaque WebSocket frames between two devices; the TLS session still ends
 inside each device, so screen data, passwords, and files stay encrypted end to
-end. The app uses the deployed worker by default — no setup step. `RelayUrl`
+end. The app uses the deployed worker by default â€” no setup step. `RelayUrl`
 in `state.json` can override it.
 
 ```powershell
